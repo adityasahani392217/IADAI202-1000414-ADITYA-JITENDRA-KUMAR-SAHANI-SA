@@ -24,16 +24,15 @@ from src.utils import (
     LOGO_SIDEBAR_PATH,
     format_currency,
     format_number,
+    get_ai_assistant_svg,
+    get_bed_monitor_svg,
     get_hospital_icon,
     inject_custom_css,
     render_active_filter_banner,
     render_insight_box,
     render_kpi_card,
     render_page_header,
-    render_plain_english_guide,
-    render_pulse_tile,
     render_section_header,
-    render_telemetry_ribbon,
 )
 
 
@@ -46,7 +45,7 @@ def _render_quick_ward_tile(
     material_icon: str,
     navy: bool = False,
 ) -> None:
-    """Render a compact, high-pop quick-launch hospital ward tile + clickable page link."""
+    """Render a compact, high-pop quick-launch hospital ward tile with single-side border."""
     cls = "quick-ward navy" if navy else "quick-ward"
     icon_color = PALETTE["navy"] if navy else PALETTE["teal_dark"]
     icon_html = get_hospital_icon(svg_icon, color=icon_color, size=16, stroke_width=2.1)
@@ -65,7 +64,7 @@ def _render_quick_ward_tile(
 
 
 def render_home_page() -> None:
-    """Render the MediScope AI compact Hospital Command Center."""
+    """Render the MediScope AI Clinical AI Studio & Hospital Command Center."""
     filtered_df, filters_active, mode, filter_summary = get_page_context()
 
     mode_label = (
@@ -74,11 +73,11 @@ def render_home_page() -> None:
         else "Cloud Mode (2.09M + 80K)"
     )
     render_page_header(
-        "MediScope AI — Hospital Command Center",
-        "NYS SPARCS De-Identified Inpatient Analytics & Bed-Day Intelligence (2021)",
+        "MediScope AI — Clinical Intelligence Hub",
+        "NYS SPARCS De-Identified Inpatient Analytics & CatBoost Bed-Day Forecasting (2021)",
         mode_label=mode_label,
-        icon_name="hospital",
-        dept_tag="CLINICAL COMMAND HUB",
+        icon_name="brain_ai",
+        dept_tag="MEDISCOPE AI • HOSPITAL COMMAND",
     )
     render_active_filter_banner(filter_summary)
 
@@ -91,14 +90,65 @@ def render_home_page() -> None:
     summary = get_full_eda_summary()
     kpis = summary["kpis"] if (not filters_active and summary) else compute_core_kpis(filtered_df)
 
-    render_telemetry_ribbon(
-        [
-            ("database", "Registry", "NYS SPARCS 2021"),
-            ("bed", "Stays", format_number(kpis["total_discharges"])),
-            ("ambulance", "ED Intake", f"{kpis['ed_pct']:.1f}%"),
-            ("building", "Network", f"{kpis['unique_facilities']} Hospitals / {kpis['unique_counties']} Counties"),
-            ("brain_ai", "AI Model", "CatBoost LOS"),
-        ]
+    # 3-Panel Clinical AI Studio Grid (inspired by studio dashboard architecture)
+    bed_svg = get_bed_monitor_svg(kpis["avg_los"], kpis["median_los"])
+    ai_svg = get_ai_assistant_svg(size=96)
+    shield_svg = get_hospital_icon("shield_check", color="#0D9488", size=34, stroke_width=1.9)
+    ai_msg = (
+        f"Across <strong>{format_number(kpis['total_discharges'])}</strong> inpatient stays, "
+        f"<strong>{kpis['ed_pct']:.1f}%</strong> enter through the Emergency Dept. "
+        f"Typical patients leave in <strong>{kpis['median_los']:.1f}d</strong> (median), "
+        f"while complex care pulls the mean to <strong>{kpis['avg_los']:.2f}d</strong>."
+    )
+    stay_pct = min(100, max(10, int((kpis["avg_los"] / 12.0) * 100)))
+
+    st.markdown(
+        f'<div class="studio-grid">'
+        # Panel 1: Bed Telemetry Monitor
+        '<div class="studio-panel">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">'
+        '<span class="eyebrow">Bed Telemetry</span>'
+        f'<span style="font-size:0.74rem;font-weight:700;color:#475569;">{kpis["ed_pct"]:.1f}% ED intake</span>'
+        "</div>"
+        f"{bed_svg}"
+        f'<div class="soft-bar"><div class="soft-fill" style="width:{stay_pct}%;"></div></div>'
+        "</div>"
+        # Panel 2: MediScope AI Clinical Assistant
+        '<div class="studio-panel ai-navy">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+        '<span class="eyebrow">MediScope AI Clinical Coach</span>'
+        '<span style="background:#E6F5F4;color:#0F766E;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;">CatBoost Active</span>'
+        "</div>"
+        '<div style="display:flex;align-items:center;gap:0.85rem;margin:0.35rem 0;">'
+        f'<div style="flex:0 0 96px;text-align:center;">{ai_svg}</div>'
+        '<div style="background:#F1F7FA;border-radius:14px;padding:0.7rem 0.85rem;font-size:0.81rem;line-height:1.4;color:#0F172A;flex:1;">'
+        '<div style="font-weight:800;color:#0F766E;margin-bottom:0.15rem;">MediScope AI Insight:</div>'
+        f"{ai_msg}"
+        "</div></div>"
+        '<div style="border-top:1px solid #E2E8F0;padding-top:0.42rem;">'
+        '<div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:700;color:#10234B;">'
+        '<span>MAE Improvement vs. Mean Baseline</span><span style="color:#0D9488;">+28.8% (3.25d MAE)</span>'
+        "</div>"
+        '<div class="soft-bar"><div class="soft-fill" style="width:76%;"></div></div>'
+        "</div></div>"
+        # Panel 3: AI Triage & Validation Vault
+        '<div class="studio-panel" style="text-align:center;align-items:center;">'
+        '<div style="display:flex;justify-content:space-between;width:100%;align-items:center;">'
+        '<span class="eyebrow">AI Triage Vault</span>'
+        '<span style="font-size:0.74rem;font-weight:700;color:#475569;">4/4 validated</span>'
+        "</div>"
+        f'<div style="width:62px;height:62px;border-radius:18px;background:#E6F5F4;display:flex;align-items:center;justify-content:center;margin:0.25rem auto;">{shield_svg}</div>'
+        '<div style="width:100%;">'
+        '<div style="font-size:0.86rem;font-weight:800;color:#10234B;margin-bottom:0.22rem;">Zero-Leakage CatBoost Engine</div>'
+        '<div style="font-size:0.73rem;color:#475569;margin-bottom:0.42rem;">418,897 unseen test stays audited</div>'
+        '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:4px;font-size:0.68rem;font-weight:700;">'
+        '<span style="padding:2px 8px;border-radius:99px;background:#E6F5F4;color:#0F766E;">EDA</span>'
+        '<span style="padding:2px 8px;border-radius:99px;background:#E6F5F4;color:#0F766E;">RQ1–RQ5</span>'
+        '<span style="padding:2px 8px;border-radius:99px;background:#EEF2FF;color:#10234B;">Fairness</span>'
+        '<span style="padding:2px 8px;border-radius:99px;background:#E6F5F4;color:#0F766E;">Triage AI</span>'
+        "</div></div></div>"
+        "</div>",
+        unsafe_allow_html=True,
     )
 
     c1, c2, c3, c4 = st.columns(4)
@@ -137,40 +187,11 @@ def render_home_page() -> None:
             sub_icon="building",
         )
 
-    st.write("")
-    p1, p2, p3 = st.columns(3)
-    with p1:
-        render_pulse_tile(
-            "Emergency Dept. Share",
-            f"{kpis['ed_pct']:.1f}%",
-            pct=kpis["ed_pct"],
-            note="Arrivals through Emergency Dept.",
-            icon_name="ambulance",
-        )
-    with p2:
-        render_pulse_tile(
-            "Surgical Caseload",
-            f"{kpis['surgical_pct']:.1f}%",
-            pct=kpis["surgical_pct"],
-            note=f"{100.0 - kpis['surgical_pct']:.1f}% medical admissions",
-            icon_name="medical_kit",
-            bar_color="linear-gradient(90deg, #10234B, #3B82F6)",
-        )
-    with p3:
-        cost_bar_pct = min(100.0, (kpis["avg_cost_per_day"] / 8000.0) * 100.0)
-        render_pulse_tile(
-            "Daily Cost Intensity",
-            f"{format_currency(kpis['avg_cost_per_day'])}/d",
-            pct=cost_bar_pct,
-            note=f"Charge-to-Cost: {kpis['avg_charge_to_cost']:.2f}x",
-            icon_name="heart_pulse",
-        )
-
     render_section_header(
         "Quick Ward Access",
-        "One-click jump to any clinical, financial, hospital, or AI forecasting module",
+        "Jump directly to any clinical, financial, hospital benchmark, or AI prediction module",
         icon_name="cross",
-        tag="8 MODULES",
+        tag="8 CLINICAL WARDS",
     )
 
     modules = [
@@ -197,15 +218,10 @@ def render_home_page() -> None:
         with row2[idx]:
             _render_quick_ward_tile(path, pill, title, sub, svg_ic, mat_ic, navy=is_navy)
 
-    render_plain_english_guide(
-        "Quick Tip",
-        "Use the left <strong>Global Cohort Filters</strong> to slice by county, hospital, age, severity, or diagnosis—filters stay active across every ward.",
-        icon_name="stethoscope",
-    )
-
     render_insight_box(
-        "Governance & Clinical Disclaimer",
-        "De-identified 2021 NYS SPARCS data for hospital bed-capacity planning only—never individual clinical decisions.",
+        "Clinical Governance & Quick Filter Tip",
+        "Use the left <strong>Global Cohort Filters</strong> to slice by county, hospital, age, severity, or diagnosis across every ward. "
+        "All outputs use de-identified 2021 NYS SPARCS data for hospital bed-capacity planning only.",
         icon_name="shield_check",
     )
 

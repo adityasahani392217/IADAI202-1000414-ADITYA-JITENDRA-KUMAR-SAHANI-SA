@@ -1,4 +1,4 @@
-"""Shared formatting, hospital SVG icon system, compact pop-card CSS, and UI helpers."""
+"""Shared formatting, MediScope AI SVG logo & animated AI widgets, single-side border CSS, and UI helpers."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from src.config import PALETTE, PROJECT_ROOT
 LOGO_SIDEBAR_PATH = PROJECT_ROOT / "assets" / "mediscope_logo.svg"
 LOGO_ICON_PATH = PROJECT_ROOT / "assets" / "mediscope_icon.svg"
 
-# Crisp 24x24 clinical vector SVG paths (Lucide-inspired hospital & telemetry icons)
+# Crisp 24x24 clinical vector SVG paths (Lucide-inspired hospital & AI icons)
 _ICON_PATHS: dict[str, str] = {
     "hospital": (
         '<path d="M12 6v4"/><path d="M14 8h-4"/>'
@@ -120,13 +120,13 @@ _ICON_PATHS: dict[str, str] = {
     ),
 }
 
-# Clearly visible hospital medical-plus (+) & clinical telemetry grid background tile
+# Soft visible medical-plus (+) & clinical telemetry grid background tile
 _CLINICAL_BG_SVG = (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72" fill="none">'
-    '<path d="M72 0H0V72" stroke="#0F766E" stroke-opacity="0.12" stroke-width="0.9"/>'
-    '<path d="M36 14V26M30 20H42" stroke="#0D9488" stroke-opacity="0.24" stroke-width="2.2" stroke-linecap="round"/>'
-    '<path d="M12 52V60M8 56H16" stroke="#10234B" stroke-opacity="0.14" stroke-width="1.8" stroke-linecap="round"/>'
-    '<circle cx="58" cy="54" r="1.6" fill="#0D9488" fill-opacity="0.22"/>'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 76 76" fill="none">'
+    '<path d="M76 0H0V76" stroke="#1A7887" stroke-opacity="0.10" stroke-width="0.9"/>'
+    '<path d="M38 14V26M32 20H44" stroke="#0D9488" stroke-opacity="0.22" stroke-width="2.2" stroke-linecap="round"/>'
+    '<path d="M12 52V60M8 56H16" stroke="#10234B" stroke-opacity="0.13" stroke-width="1.8" stroke-linecap="round"/>'
+    '<circle cx="62" cy="56" r="1.5" fill="#0D9488" fill-opacity="0.22"/>'
     "</svg>"
 )
 _CLINICAL_BG_URI = "data:image/svg+xml;base64," + base64.b64encode(_CLINICAL_BG_SVG.encode("utf-8")).decode("ascii")
@@ -149,13 +149,73 @@ def get_hospital_icon(
     )
 
 
-def get_medical_plus_svg(size: int = 24, bg_fill: str = "#14B8A6", plus_fill: str = "#FFFFFF") -> str:
-    """Return a bold crisp medical-plus (+) emblem SVG for headers."""
+def get_mediscope_logo_svg(size: int = 42) -> str:
+    """Return the signature MediScope AI Hospital Plus + ECG Neural Logo SVG."""
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 48 48" fill="none">'
+        '<defs>'
+        '<linearGradient id="ms_logo_grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0%" stop-color="#0D9488"/>'
+        '<stop offset="55%" stop-color="#0F766E"/>'
+        '<stop offset="100%" stop-color="#10234B"/>'
+        '</linearGradient>'
+        '</defs>'
+        '<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#ms_logo_grad)"/>'
+        '<path d="M21 11C21 9.9 21.9 9 23 9H25C26.1 9 27 9.9 27 11V21H37C38.1 21 39 21.9 39 23V25C39 26.1 38.1 27 37 27H27V37C27 38.1 26.1 39 25 39H23C21.9 39 21 38.1 21 37V27H11C9.9 27 9 26.1 9 25V23C9 21.9 9.9 21 11 21H21V11Z" fill="#FFFFFF" fill-opacity="0.22"/>'
+        '<path d="M8 25.5H15L19 16L24 33L29 19L33 25.5H40" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<circle cx="40" cy="25.5" r="2.3" fill="#5EEAD4"/>'
+        '<circle cx="8" cy="25.5" r="2.0" fill="#99F6E4"/>'
+        '</svg>'
+    )
+    return svg
+
+
+def get_ai_assistant_svg(size: int = 96) -> str:
+    """Return an animated clinical AI hospital assistant emblem for the Studio Grid."""
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 110 110" fill="none" class="ai-bob">'
+        '<defs>'
+        '<linearGradient id="ai_body" x1="20" y1="15" x2="90" y2="95" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0%" stop-color="#0D9488"/>'
+        '<stop offset="100%" stop-color="#10234B"/>'
+        '</linearGradient>'
+        '</defs>'
+        '<circle cx="55" cy="55" r="48" fill="#E6F5F4" stroke="#99F6E4" stroke-width="2"/>'
+        '<rect x="26" y="30" width="58" height="46" rx="16" fill="url(#ai_body)"/>'
+        '<rect x="33" y="39" width="44" height="24" rx="10" fill="#081734"/>'
+        '<circle cx="45" cy="51" r="4.2" fill="#5EEAD4"/>'
+        '<circle cx="65" cy="51" r="4.2" fill="#5EEAD4"/>'
+        '<path d="M48 57Q55 61 62 57" stroke="#99F6E4" stroke-width="2.2" stroke-linecap="round"/>'
+        '<path d="M55 17V30" stroke="#0D9488" stroke-width="3" stroke-linecap="round"/>'
+        '<circle cx="55" cy="15" r="5" fill="#14B8A6" stroke="#FFFFFF" stroke-width="2"/>'
+        '<path d="M52 84H58M55 81V87" stroke="#0D9488" stroke-width="2.6" stroke-linecap="round"/>'
+        '<rect x="19" y="45" width="7" height="16" rx="3.5" fill="#14B8A6"/>'
+        '<rect x="84" y="45" width="7" height="16" rx="3.5" fill="#14B8A6"/>'
+        '</svg>'
+    )
+    return svg
+
+
+def get_bed_monitor_svg(avg_los: float, median_los: float) -> str:
+    """Return a clean SVG clinical stay & ECG monitor widget for the Studio Grid."""
+    fill_pct = min(100, max(12, int((avg_los / 12.0) * 100)))
+    med_x = min(176, max(24, int(18 + (median_los / 12.0) * 164)))
+    avg_x = min(176, max(24, int(18 + (avg_los / 12.0) * 164)))
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 32 32" fill="none">'
-        f'<rect x="2" y="2" width="28" height="28" rx="8" fill="{bg_fill}"/>'
-        f'<path d="M14 7.5C14 6.95 14.45 6.5 15 6.5H17C17.55 6.5 18 6.95 18 7.5V14H24.5C25.05 14 25.5 14.45 25.5 15V17C25.5 17.55 25.05 18 24.5 18H18V24.5C18 25.05 17.55 25.5 17 25.5H15C14.45 25.5 14 25.05 14 24.5V18H7.5C6.95 18 6.5 17.55 6.5 17V15C6.5 14.45 6.95 14 7.5 14H14V7.5Z" fill="{plus_fill}"/>'
-        "</svg>"
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="100%" height="118" fill="none">'
+        '<rect x="4" y="4" width="192" height="112" rx="14" fill="#0A1E3D" stroke="#0D9488" stroke-width="1.6"/>'
+        '<path d="M16 42H48L58 22L68 62L78 28L86 42H122L130 30L138 52L145 42H184" '
+        'stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<circle cx="184" cy="42" r="3" fill="#5EEAD4"/>'
+        '<text x="16" y="20" font-family="sans-serif" font-size="9" font-weight="700" fill="#99F6E4">INPATIENT BED TELEMETRY</text>'
+        '<text x="184" y="20" text-anchor="end" font-family="sans-serif" font-size="9" font-weight="700" fill="#34D399">LIVE</text>'
+        '<rect x="18" y="80" width="164" height="10" rx="5" fill="#1E3A6E"/>'
+        f'<rect x="18" y="80" width="{int(1.64 * fill_pct)}" height="10" rx="5" fill="#14B8A6"/>'
+        f'<line x1="{med_x}" y1="75" x2="{med_x}" y2="95" stroke="#FFFFFF" stroke-width="2"/>'
+        f'<line x1="{avg_x}" y1="75" x2="{avg_x}" y2="95" stroke="#FBBF24" stroke-width="2"/>'
+        f'<text x="18" y="106" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#E2E8F0">Median: {median_los:.1f}d</text>'
+        f'<text x="182" y="106" text-anchor="end" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#FDE68A">Mean: {avg_los:.2f}d</text>'
+        '</svg>'
     )
 
 
@@ -183,39 +243,38 @@ def format_number(value: float | int) -> str:
 
 
 def inject_custom_css() -> None:
-    """Inject the rich clinical medical-plus background, compact pop-card CSS, and sidebar theme."""
+    """Inject MediScope AI CSS: visible clinical bg + cards with ONLY single-side colored left border."""
     st.markdown(
         f"""
         <style>
-        /* Distinct hospital teal-blue tinted backdrop with visible medical-plus (+) pattern */
+        /* Visible tinted clinical teal-blue backdrop with medical-plus (+) pattern */
         .stApp {{
-            background-color: #CFE2EE;
+            background-color: #D4E6F0;
             background-image:
                 url("{_CLINICAL_BG_URI}"),
-                radial-gradient(circle at 10% 8%, rgba(13, 148, 136, 0.22) 0%, transparent 40%),
-                radial-gradient(circle at 92% 14%, rgba(16, 35, 75, 0.16) 0%, transparent 42%),
-                radial-gradient(circle at 75% 88%, rgba(20, 184, 166, 0.18) 0%, transparent 44%),
-                linear-gradient(145deg, #CCE0ED 0%, #D9EAF1 50%, #CBE5E2 100%);
+                radial-gradient(circle at 10% 8%, rgba(13, 148, 136, 0.20) 0%, transparent 40%),
+                radial-gradient(circle at 90% 14%, rgba(16, 35, 75, 0.14) 0%, transparent 42%),
+                linear-gradient(145deg, #D0E3EE 0%, #DFEFF4 52%, #CEE7E3 100%);
             background-attachment: fixed;
             color: {PALETTE["text_primary"]};
         }}
         .block-container,
         [data-testid="stMainBlockContainer"] {{
-            padding-top: 3.1rem !important;
-            padding-bottom: 2rem;
+            padding-top: 3.05rem !important;
+            padding-bottom: 2.2rem;
             max-width: 1420px;
         }}
         header[data-testid="stHeader"] {{
-            background: rgba(204, 224, 237, 0.78);
+            background: rgba(212, 230, 240, 0.80);
             backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(13, 148, 136, 0.22);
+            border-bottom: 1px solid rgba(13, 148, 136, 0.18);
         }}
 
         /* Hospital Command Sidebar */
         section[data-testid="stSidebar"] {{
             background:
                 radial-gradient(circle at 20% 10%, rgba(20, 184, 166, 0.2), transparent 45%),
-                linear-gradient(180deg, #07152F 0%, {PALETTE["navy"]} 50%, #091E42 100%);
+                linear-gradient(180deg, #07152F 0%, {PALETTE["navy"]} 52%, #091E42 100%);
             color: {PALETTE["white"]};
             border-right: 1px solid rgba(94, 234, 212, 0.26);
             box-shadow: 4px 0 24px rgba(7, 21, 47, 0.2);
@@ -224,21 +283,19 @@ def inject_custom_css() -> None:
             color: {PALETTE["white"]};
         }}
         section[data-testid="stSidebar"] [data-testid="stSidebarNav"] a {{
-            border-radius: 9px;
+            border-radius: 10px;
             margin: 1px 8px;
-            padding: 0.38rem 0.7rem;
+            padding: 0.38rem 0.72rem;
             border: 1px solid transparent;
             transition: all 0.16s ease;
         }}
         section[data-testid="stSidebar"] [data-testid="stSidebarNav"] a:hover {{
             background-color: rgba(13, 148, 136, 0.24);
             border-color: rgba(94, 234, 212, 0.32);
-            transform: translateX(2px);
         }}
         section[data-testid="stSidebar"] [data-testid="stSidebarNav"] a[aria-current="page"] {{
             background: linear-gradient(90deg, rgba(13, 148, 136, 0.45), rgba(13, 148, 136, 0.16));
-            border-color: rgba(94, 234, 212, 0.58);
-            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.24);
+            border-left: 3px solid #5EEAD4;
             font-weight: 700;
         }}
         section[data-testid="stSidebar"] .stSelectbox label,
@@ -247,13 +304,12 @@ def inject_custom_css() -> None:
             color: #99F6E4 !important;
             font-weight: 600;
             font-size: 0.79rem;
-            letter-spacing: 0.02em;
         }}
         section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
             background-color: rgba(255, 255, 255, 0.96) !important;
             border: 1px solid rgba(94, 234, 212, 0.55) !important;
             color: {PALETTE["navy"]} !important;
-            border-radius: 9px !important;
+            border-radius: 10px !important;
         }}
         section[data-testid="stSidebar"] div[data-baseweb="select"] input {{
             color: {PALETTE["navy"]} !important;
@@ -285,36 +341,30 @@ def inject_custom_css() -> None:
             background: linear-gradient(135deg, #14B8A6, {PALETTE["teal_dark"]});
             color: {PALETTE["white"]};
             border: 1px solid rgba(153, 246, 228, 0.45);
-            border-radius: 9px;
+            border-radius: 99px;
             font-weight: 700;
-            transition: all 0.16s ease;
-        }}
-        section[data-testid="stSidebar"] .stButton > button:hover,
-        section[data-testid="stSidebar"] .stDownloadButton > button:hover {{
-            background: linear-gradient(135deg, #2DD4BF, {PALETTE["teal"]});
-            transform: translateY(-1px);
-            box-shadow: 0 5px 14px rgba(13, 148, 136, 0.35);
         }}
         .sidebar-status-card {{
-            background: linear-gradient(135deg, rgba(13, 148, 136, 0.25), rgba(15, 118, 110, 0.14));
-            border: 1px solid rgba(94, 234, 212, 0.4);
-            border-radius: 11px;
-            padding: 0.62rem 0.8rem;
+            background: rgba(13, 148, 136, 0.22);
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            border-left: 4px solid #5EEAD4;
+            border-radius: 12px;
+            padding: 0.6rem 0.8rem;
             margin-bottom: 0.7rem;
         }}
         .sidebar-status-title {{
             display: flex;
             align-items: center;
-            gap: 0.45rem;
-            font-size: 0.72rem;
+            gap: 0.42rem;
+            font-size: 0.71rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.06em;
             color: #5EEAD4 !important;
-            margin-bottom: 0.16rem;
+            margin-bottom: 0.14rem;
         }}
         .sidebar-status-val {{
-            font-size: 0.84rem;
+            font-size: 0.83rem;
             font-weight: 600;
             color: #F8FAFC !important;
         }}
@@ -322,7 +372,7 @@ def inject_custom_css() -> None:
             display: flex;
             align-items: center;
             gap: 0.45rem;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             font-weight: 700;
             color: #FFFFFF !important;
             margin: 0.25rem 0 0.45rem 0;
@@ -330,142 +380,181 @@ def inject_custom_css() -> None:
             border-bottom: 1px solid rgba(148, 163, 184, 0.28);
         }}
 
-        /* Live pulse indicator */
+        /* Animations */
         @keyframes clinicalPulse {{
             0% {{ box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }}
             70% {{ box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }}
             100% {{ box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }}
         }}
+        @keyframes aiBob {{
+            0%, 100% {{ transform: translateY(0px); }}
+            50% {{ transform: translateY(-4px); }}
+        }}
+        .ai-bob {{
+            animation: aiBob 3.4s ease-in-out infinite;
+        }}
         .live-dot {{
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: #34D399;
+            background: #10B981;
             display: inline-block;
             animation: clinicalPulse 2.1s infinite;
             flex-shrink: 0;
         }}
 
-        /* Compact Sleek Medical-Plus (+) Header Banner */
+        /* Clean AI Brand Header with ONLY One-Side Colored Left Border */
         .mediscope-header {{
             position: relative;
             overflow: hidden;
-            background:
-                radial-gradient(circle at 86% 25%, rgba(45, 212, 191, 0.28), transparent 44%),
-                linear-gradient(120deg, #081734 0%, #102A54 55%, #0D7672 100%);
-            border: 1px solid rgba(94, 234, 212, 0.4);
-            border-radius: 14px;
-            padding: 0.78rem 1.2rem;
-            margin-bottom: 0.75rem;
-            box-shadow: 0 10px 26px rgba(8, 23, 52, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        }}
-        .mediscope-plus-badge {{
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(153, 246, 228, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+            background: #FFFFFF;
+            border: 1px solid #D5E4EC;
+            border-left: 5px solid {PALETTE["teal"]};
+            border-radius: 16px;
+            padding: 0.82rem 1.2rem;
+            margin-bottom: 0.85rem;
+            box-shadow: 0 8px 22px rgba(15, 41, 51, 0.08);
         }}
         .mediscope-dept-pill {{
             display: inline-flex;
             align-items: center;
             gap: 0.36rem;
-            background: rgba(13, 148, 136, 0.32);
-            color: #99F6E4;
-            border: 1px solid rgba(94, 234, 212, 0.45);
+            background: #E6F5F4;
+            color: {PALETTE["teal_dark"]};
             border-radius: 999px;
-            padding: 0.10rem 0.55rem;
-            font-size: 0.66rem;
-            font-weight: 700;
+            padding: 0.12rem 0.6rem;
+            font-size: 0.67rem;
+            font-weight: 800;
             letter-spacing: 0.06em;
             text-transform: uppercase;
         }}
         h1.mediscope-title,
         .stMarkdown h1.mediscope-title,
         [data-testid="stMarkdownContainer"] h1.mediscope-title {{
-            color: #FFFFFF !important;
-            font-size: 1.28rem !important;
+            color: {PALETTE["navy"]} !important;
+            font-size: 1.32rem !important;
             font-weight: 800 !important;
-            margin: 0.14rem 0 0 0 !important;
+            margin: 0.16rem 0 0 0 !important;
             padding: 0 !important;
             line-height: 1.18 !important;
-            letter-spacing: -0.01em;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+            letter-spacing: -0.015em;
         }}
         p.mediscope-subtitle,
         .stMarkdown p.mediscope-subtitle {{
-            color: #CBD5E1 !important;
-            font-size: 0.82rem !important;
+            color: #475569 !important;
+            font-size: 0.84rem !important;
             margin: 0.16rem 0 0 0 !important;
         }}
         .mode-badge {{
             display: inline-flex;
             align-items: center;
             gap: 0.38rem;
-            background: rgba(255, 255, 255, 0.14);
-            color: #ECFEFF;
-            border: 1px solid rgba(153, 246, 228, 0.45);
+            background: #EFF6FF;
+            color: {PALETTE["navy"]};
+            border: 1px solid #BFDBFE;
             border-radius: 999px;
-            padding: 0.24rem 0.72rem;
-            font-size: 0.73rem;
+            padding: 0.25rem 0.78rem;
+            font-size: 0.74rem;
             font-weight: 700;
             white-space: nowrap;
         }}
 
-        /* Compact Telemetry Quick-Bar */
+        /* 3-Panel Clinical AI Studio Grid (inspired by clean studio UI, single-side border) */
+        .studio-grid {{
+            display: grid;
+            grid-template-columns: 1fr 1.35fr 1fr;
+            gap: 14px;
+            align-items: stretch;
+            margin: 0.2rem 0 0.85rem 0;
+        }}
+        .studio-panel {{
+            background: #FFFFFF;
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["teal"]};
+            border-radius: 18px;
+            padding: 0.9rem 1rem;
+            box-shadow: 0 8px 22px rgba(15, 41, 51, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }}
+        .studio-panel.ai-navy {{
+            border-left-color: {PALETTE["navy"]};
+        }}
+        .studio-panel:hover {{
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px rgba(13, 148, 136, 0.14);
+        }}
+        .eyebrow {{
+            font-size: 0.70rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: {PALETTE["teal_dark"]} !important;
+        }}
+        .soft-bar {{
+            width: 100%;
+            height: 7px;
+            background: #E2E8F0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.35rem;
+        }}
+        .soft-fill {{
+            height: 100%;
+            background: linear-gradient(90deg, {PALETTE["teal"]}, #2DD4BF);
+            border-radius: 999px;
+        }}
+
+        /* Compact Telemetry Quick-Bar (single-side left border) */
         .telemetry-ribbon {{
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 0.45rem;
-            background: rgba(255, 255, 255, 0.94);
-            border: 1px solid rgba(148, 163, 184, 0.38);
-            border-radius: 11px;
-            padding: 0.44rem 0.75rem;
-            margin-bottom: 0.72rem;
-            box-shadow: 0 5px 14px rgba(10, 28, 64, 0.08);
+            background: #FFFFFF;
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["navy"]};
+            border-radius: 14px;
+            padding: 0.45rem 0.8rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 5px 14px rgba(15, 41, 51, 0.06);
         }}
         .telemetry-chip {{
             display: inline-flex;
             align-items: center;
-            gap: 0.38rem;
+            gap: 0.36rem;
             font-size: 0.76rem;
             color: {PALETTE["navy"]};
             font-weight: 600;
-            padding: 0.16rem 0.54rem;
+            padding: 0.16rem 0.56rem;
             border-radius: 999px;
-            background: #F1F5F9;
-            border: 1px solid #CBD5E1;
+            background: #F1F7FA;
         }}
         .telemetry-chip strong {{
             color: {PALETTE["teal_dark"]};
             font-weight: 800;
         }}
 
-        /* Compact High-Pop KPI Cards */
+        /* Fixed KPI Cards: Colored Border ONLY on One Side (Left), Clean Rounded Pop */
         .kpi-card {{
             background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.42);
-            border-top: 3.5px solid {PALETTE["teal"]};
-            border-radius: 13px;
-            padding: 0.72rem 0.88rem;
-            box-shadow: 0 8px 20px rgba(10, 28, 64, 0.10);
-            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["teal"]};
+            border-radius: 16px;
+            padding: 0.78rem 0.92rem;
+            box-shadow: 0 7px 18px rgba(15, 41, 51, 0.08);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
             height: 100%;
         }}
         .kpi-card:hover {{
             transform: translateY(-3px);
-            box-shadow: 0 14px 28px rgba(13, 148, 136, 0.20);
-            border-color: {PALETTE["teal"]};
+            box-shadow: 0 12px 26px rgba(13, 148, 136, 0.16);
         }}
         .kpi-card.navy-accent {{
-            border-top-color: {PALETTE["navy"]};
+            border-left-color: {PALETTE["navy"]};
         }}
         .kpi-top {{
             display: flex;
@@ -485,17 +574,15 @@ def inject_custom_css() -> None:
         .kpi-icon-badge {{
             width: 30px;
             height: 30px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #E6F5F4, #CCFBF1);
-            border: 1px solid rgba(13, 148, 136, 0.30);
+            border-radius: 9px;
+            background: #E6F5F4;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }}
         .kpi-card.navy-accent .kpi-icon-badge {{
-            background: linear-gradient(135deg, #EEF2FF, #DBEAFE);
-            border-color: rgba(16, 35, 75, 0.22);
+            background: #EEF2FF;
         }}
         .kpi-value {{
             color: {PALETTE["navy"]};
@@ -511,78 +598,79 @@ def inject_custom_css() -> None:
             color: {PALETTE["teal_dark"]};
             font-size: 0.72rem;
             font-weight: 600;
-            margin-top: 0.3rem;
-            background: #ECFEFF;
-            border: 1px solid rgba(13, 148, 136, 0.20);
-            padding: 0.12rem 0.48rem;
+            margin-top: 0.32rem;
+            background: #E6F5F4;
+            padding: 0.13rem 0.5rem;
             border-radius: 999px;
         }}
         .kpi-card.navy-accent .kpi-delta {{
             color: {PALETTE["navy"]};
             background: #EFF6FF;
-            border-color: rgba(37, 99, 235, 0.20);
         }}
 
-        /* Section headers */
-        .section-hdr {{
+        /* Editorial Centered Divider Section Headers (inspired by reference repo) */
+        .sec-wrap {{
+            margin: 1rem 0 0.6rem 0;
+        }}
+        .sec-divider {{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: {PALETTE["teal"]};
+            opacity: 0.75;
+        }}
+        .sec-line {{
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #94A3B8, transparent);
+        }}
+        .sec-ornament {{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 6px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 999px;
+        }}
+        .sec-head-row {{
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.7rem;
-            background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.40);
-            border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 11px;
-            margin: 0.85rem 0 0.55rem 0;
-            padding: 0.45rem 0.8rem;
-            box-shadow: 0 5px 14px rgba(10, 28, 64, 0.07);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.32rem;
         }}
-        .section-hdr-left {{
-            display: flex;
-            align-items: center;
-            gap: 0.55rem;
+        .sec-title {{
+            color: {PALETTE["navy"]} !important;
+            font-size: 1.05rem !important;
+            font-weight: 800 !important;
+            margin: 0 !important;
+            padding: 0 !important;
         }}
-        .section-hdr-icon {{
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #E6F5F4, #CCFBF1);
-            border: 1px solid rgba(13, 148, 136, 0.28);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }}
-        .section-hdr-title {{
-            color: {PALETTE["navy"]};
-            font-size: 0.96rem;
-            font-weight: 800;
-            margin: 0;
-        }}
-        .section-hdr-sub {{
+        .sec-sub {{
             color: #475569;
-            font-size: 0.75rem;
-            margin: 0;
+            font-size: 0.78rem;
+            margin: 0.1rem 0 0 0;
         }}
-        .section-hdr-tag {{
+        .sec-tag {{
             background: {PALETTE["navy"]};
             color: #FFFFFF;
             border-radius: 999px;
-            padding: 0.15rem 0.56rem;
-            font-size: 0.65rem;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.66rem;
             font-weight: 700;
             letter-spacing: 0.05em;
             text-transform: uppercase;
-            white-space: nowrap;
         }}
 
-        /* Compact Quick-Pulse Strip */
+        /* Compact Quick-Pulse Strip (single-side left border) */
         .pulse-tile {{
             background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.42);
-            border-radius: 11px;
-            padding: 0.55rem 0.8rem;
-            box-shadow: 0 6px 15px rgba(10, 28, 64, 0.08);
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["teal"]};
+            border-radius: 14px;
+            padding: 0.58rem 0.85rem;
+            box-shadow: 0 6px 15px rgba(15, 41, 51, 0.07);
             transition: transform 0.15s ease;
         }}
         .pulse-tile:hover {{
@@ -626,94 +714,92 @@ def inject_custom_css() -> None:
             margin-top: 0.22rem;
         }}
 
-        /* Compact Quick-Launch Ward Tiles (4-col snappy grid) */
+        /* Quick-Launch Ward Tiles: Colored Border ONLY on Left Side */
         .quick-ward {{
             background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.45);
-            border-top: 3.5px solid {PALETTE["teal"]};
-            border-radius: 12px;
-            padding: 0.65rem 0.78rem 0.55rem 0.78rem;
-            box-shadow: 0 7px 18px rgba(10, 28, 64, 0.09);
-            margin-bottom: 0.24rem;
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["teal"]};
+            border-radius: 15px;
+            padding: 0.68rem 0.82rem 0.58rem 0.82rem;
+            box-shadow: 0 7px 18px rgba(15, 41, 51, 0.08);
+            margin-bottom: 0.25rem;
             transition: transform 0.16s ease, box-shadow 0.16s ease;
         }}
         .quick-ward:hover {{
             transform: translateY(-3px);
-            box-shadow: 0 12px 24px rgba(13, 148, 136, 0.18);
+            box-shadow: 0 12px 24px rgba(13, 148, 136, 0.16);
         }}
         .quick-ward.navy {{
-            border-top-color: {PALETTE["navy"]};
+            border-left-color: {PALETTE["navy"]};
         }}
         .quick-ward-top {{
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.4rem;
-            margin-bottom: 0.26rem;
+            margin-bottom: 0.24rem;
         }}
         .quick-ward-icon {{
             width: 30px;
             height: 30px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #E6F5F4, #CCFBF1);
-            border: 1px solid rgba(13, 148, 136, 0.25);
+            border-radius: 9px;
+            background: #E6F5F4;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }}
         .quick-ward.navy .quick-ward-icon {{
-            background: linear-gradient(135deg, #EEF2FF, #DBEAFE);
-            border-color: rgba(16, 35, 75, 0.2);
+            background: #EEF2FF;
         }}
         .quick-ward-pill {{
-            font-size: 0.65rem;
+            font-size: 0.64rem;
             font-weight: 700;
-            color: #FFFFFF;
-            background: {PALETTE["teal_dark"]};
+            color: {PALETTE["teal_dark"]};
+            background: #E6F5F4;
             border-radius: 999px;
-            padding: 0.1rem 0.46rem;
+            padding: 0.12rem 0.5rem;
             white-space: nowrap;
         }}
         .quick-ward.navy .quick-ward-pill {{
-            background: {PALETTE["navy"]};
+            color: {PALETTE["navy"]};
+            background: #EEF2FF;
         }}
         .quick-ward-title {{
-            font-size: 0.87rem;
+            font-size: 0.88rem;
             font-weight: 800;
             color: {PALETTE["navy"]};
-            margin: 0.05rem 0 0.12rem 0;
+            margin: 0.04rem 0 0.12rem 0;
             line-height: 1.2;
         }}
         .quick-ward-sub {{
-            font-size: 0.72rem;
+            font-size: 0.73rem;
             color: #475569;
             margin: 0;
             line-height: 1.3;
         }}
 
-        /* Compact Guide & Insight Callouts */
+        /* Guide & Insight Callouts (Single-Side Left Border) */
         .guide-box {{
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.72rem;
             background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.42);
+            border: 1px solid #D5E4EC;
             border-left: 4px solid {PALETTE["navy"]};
-            border-radius: 11px;
-            padding: 0.62rem 0.9rem;
+            border-radius: 14px;
+            padding: 0.65rem 0.95rem;
             color: {PALETTE["text_primary"]};
             font-size: 0.84rem;
             margin: 0.55rem 0 0.75rem 0;
-            line-height: 1.42;
-            box-shadow: 0 5px 14px rgba(10, 28, 64, 0.07);
+            line-height: 1.44;
+            box-shadow: 0 5px 14px rgba(15, 41, 51, 0.06);
         }}
         .guide-icon-wrap {{
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
             background: #EEF2FF;
-            border: 1px solid rgba(16, 35, 75, 0.16);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -722,24 +808,23 @@ def inject_custom_css() -> None:
         .insight-box {{
             display: flex;
             align-items: center;
-            gap: 0.7rem;
+            gap: 0.72rem;
             background: #F0FDFA;
-            border: 1px solid rgba(13, 148, 136, 0.35);
+            border: 1px solid #BFE7E2;
             border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 11px;
-            padding: 0.65rem 0.9rem;
+            border-radius: 14px;
+            padding: 0.68rem 0.95rem;
             color: {PALETTE["navy"]};
             font-size: 0.84rem;
             margin: 0.6rem 0 0.8rem 0;
-            line-height: 1.42;
-            box-shadow: 0 5px 14px rgba(13, 148, 136, 0.09);
+            line-height: 1.44;
+            box-shadow: 0 5px 14px rgba(13, 148, 136, 0.08);
         }}
         .insight-icon-wrap {{
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
             background: #FFFFFF;
-            border: 1px solid rgba(13, 148, 136, 0.28);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -750,76 +835,89 @@ def inject_custom_css() -> None:
             align-items: center;
             gap: 0.5rem;
             background: #FFFBEB;
-            border: 1px solid #F59E0B;
+            border: 1px solid #FCD34D;
             border-left: 4px solid #D97706;
-            border-radius: 10px;
-            padding: 0.48rem 0.85rem;
+            border-radius: 12px;
+            padding: 0.5rem 0.88rem;
             color: #78350F;
             font-size: 0.83rem;
             font-weight: 600;
             margin-bottom: 0.72rem;
-            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.10);
         }}
 
-        /* Triage & Bed Capacity Meter (Page 8) */
+        /* Triage & Bed Capacity Meter (Page 8 - Single-Side Left Border) */
         .triage-card {{
             background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.45);
-            border-top: 4px solid {PALETTE["navy"]};
-            border-radius: 13px;
-            padding: 0.88rem 1.05rem;
-            margin: 0.55rem 0 0.8rem 0;
-            box-shadow: 0 8px 20px rgba(10, 28, 64, 0.09);
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["navy"]};
+            border-radius: 16px;
+            padding: 0.9rem 1.1rem;
+            margin: 0.55rem 0 0.85rem 0;
+            box-shadow: 0 8px 20px rgba(15, 41, 51, 0.08);
         }}
         .triage-badge {{
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
             border-radius: 999px;
-            padding: 0.22rem 0.72rem;
+            padding: 0.22rem 0.74rem;
             font-size: 0.76rem;
             font-weight: 700;
         }}
 
-        /* Elevated Floating Chart Cards, Forms & DataFrames */
+        /* Pill Buttons, Chart Cards, Forms & DataFrames */
+        [data-testid="stBaseButton-primary"], button[kind="primary"] {{
+            border-radius: 99px !important;
+            font-weight: 700 !important;
+        }}
+        [data-testid="stBaseButton-secondary"], button[kind="secondary"],
+        [data-testid="stDownloadButton"] button, [data-testid="stFormSubmitButton"] button {{
+            border-radius: 99px !important;
+            font-weight: 600 !important;
+        }}
         div[data-testid="stPlotlyChart"] {{
             background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.42);
-            border-radius: 14px;
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["teal"]};
+            border-radius: 16px;
             padding: 0.4rem 0.5rem 0.15rem 0.5rem;
-            box-shadow: 0 9px 22px rgba(10, 28, 64, 0.09);
+            box-shadow: 0 8px 22px rgba(15, 41, 51, 0.08);
         }}
         div[data-testid="stDataFrame"] {{
             background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.42);
-            border-radius: 12px;
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["navy"]};
+            border-radius: 14px;
             padding: 0.3rem;
-            box-shadow: 0 7px 18px rgba(10, 28, 64, 0.08);
+            box-shadow: 0 7px 18px rgba(15, 41, 51, 0.07);
         }}
         div[data-testid="stForm"] {{
             background: #FFFFFF;
-            border: 1px solid rgba(148, 163, 184, 0.45);
-            border-radius: 14px;
+            border: 1px solid #D5E4EC;
+            border-left: 4px solid {PALETTE["teal"]};
+            border-radius: 16px;
             padding: 0.95rem 1.1rem;
-            box-shadow: 0 8px 20px rgba(10, 28, 64, 0.09);
+            box-shadow: 0 8px 20px rgba(15, 41, 51, 0.08);
         }}
         div[data-testid="stPageLink"] a {{
-            border-radius: 9px;
-            border: 1px solid rgba(13, 148, 136, 0.35);
+            border-radius: 99px;
+            border: 1px solid #CFE0E8;
             background: #FFFFFF;
-            padding: 0.34rem 0.62rem;
-            font-size: 0.80rem;
+            padding: 0.34rem 0.72rem;
+            font-size: 0.79rem;
             font-weight: 700;
             color: {PALETTE["navy"]};
-            box-shadow: 0 4px 10px rgba(10, 28, 64, 0.07);
+            box-shadow: 0 4px 10px rgba(15, 41, 51, 0.06);
             transition: all 0.15s ease;
         }}
         div[data-testid="stPageLink"] a:hover {{
             border-color: {PALETTE["teal"]};
-            background: linear-gradient(135deg, #E6F5F4, #CCFBF1);
+            background: #E6F5F4;
             color: {PALETTE["teal_dark"]};
             transform: translateY(-2px);
-            box-shadow: 0 8px 16px rgba(13, 148, 136, 0.18);
+        }}
+        @media (max-width: 960px) {{
+            .studio-grid {{ grid-template-columns: 1fr; }}
         }}
         </style>
         """,
@@ -832,29 +930,22 @@ def render_page_header(
     subtitle: str,
     mode_label: str | None = None,
     icon_name: str = "heart_pulse",
-    dept_tag: str = "MEDISCOPE CLINICAL ANALYTICS",
+    dept_tag: str = "MEDISCOPE AI CLINICAL ANALYTICS",
 ) -> None:
-    """Render a compact hospital header with a crisp Medical Plus (+) icon badge on every page."""
-    plus_emblem = get_medical_plus_svg(size=28, bg_fill="#14B8A6", plus_fill="#FFFFFF")
-    dept_icon = get_hospital_icon(icon_name, color="#99F6E4", size=12, stroke_width=2.2)
-    badge_svg = get_hospital_icon("activity", color="#5EEAD4", size=13, stroke_width=2.2)
+    """Render a clean single-side left-bordered header with the MediScope AI Logo on every page."""
+    logo_svg = get_mediscope_logo_svg(size=44)
+    dept_icon = get_hospital_icon(icon_name, color=PALETTE["teal_dark"], size=12, stroke_width=2.2)
+    badge_svg = get_hospital_icon("brain_ai", color=PALETTE["navy"], size=13, stroke_width=2.1)
     badge_html = (
         f'<span class="mode-badge">{badge_svg}<span>{escape(mode_label)}</span></span>'
         if mode_label
         else ""
     )
-    ecg_bg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="44" viewBox="0 0 180 44" '
-        'fill="none" style="opacity:0.22;position:absolute;right:14px;bottom:4px;pointer-events:none;">'
-        '<path d="M2 24H42L52 10L64 38L76 14L86 24H125L133 16L141 30L148 24H178" '
-        'stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    )
     html = (
         '<div class="mediscope-header">'
-        f"{ecg_bg}"
-        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; position:relative; z-index:1;">'
-        '<div style="display:flex; align-items:center; gap:0.8rem;">'
-        f'<div class="mediscope-plus-badge">{plus_emblem}</div>'
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem;">'
+        '<div style="display:flex; align-items:center; gap:0.85rem;">'
+        f'<div style="flex-shrink:0;">{logo_svg}</div>'
         '<div>'
         f'<div class="mediscope-dept-pill"><span class="live-dot"></span>{dept_icon}<span>{escape(dept_tag)}</span></div>'
         f'<h1 class="mediscope-title">{escape(title)}</h1>'
@@ -885,7 +976,7 @@ def render_kpi_card(
     icon_name: str = "heart_pulse",
     sub_icon: str = "activity",
 ) -> None:
-    """Render a compact high-pop hospital KPI metric card with an icon badge."""
+    """Render a high-pop KPI card with colored border ONLY on the left side."""
     accent_cls = "navy-accent" if navy else ""
     icon_color = PALETTE["navy"] if navy else PALETTE["teal_dark"]
     icon_svg = get_hospital_icon(icon_name, color=icon_color, size=16, stroke_width=2.1)
@@ -914,18 +1005,23 @@ def render_section_header(
     icon_name: str = "chart",
     tag: str | None = None,
 ) -> None:
-    """Render a compact clinical section header card with an icon badge and status pill."""
-    icon_svg = get_hospital_icon(icon_name, color=PALETTE["teal_dark"], size=15, stroke_width=2.1)
-    sub_html = f'<p class="section-hdr-sub">{escape(subtitle)}</p>' if subtitle else ""
-    tag_html = f'<span class="section-hdr-tag">{escape(tag)}</span>' if tag else ""
+    """Render an editorial centered ornament divider section header."""
+    ornament_svg = get_hospital_icon(icon_name, color=PALETTE["teal_dark"], size=15, stroke_width=2.1)
+    sub_html = f'<p class="sec-sub">{escape(subtitle)}</p>' if subtitle else ""
+    tag_html = f'<span class="sec-tag">{escape(tag)}</span>' if tag else ""
+    kicker_html = f'<div class="eyebrow">{escape(tag)}</div>' if tag else '<div class="eyebrow">CLINICAL MODULE</div>'
     html = (
-        '<div class="section-hdr">'
-        '<div class="section-hdr-left">'
-        f'<div class="section-hdr-icon">{icon_svg}</div>'
-        f'<div><div class="section-hdr-title">{escape(title)}</div>{sub_html}</div>'
+        '<div class="sec-wrap">'
+        '<div class="sec-divider">'
+        '<span class="sec-line"></span>'
+        f'<span class="sec-ornament">{ornament_svg}</span>'
+        '<span class="sec-line"></span>'
         "</div>"
+        f"{kicker_html}"
+        '<div class="sec-head-row">'
+        f'<div><h3 class="sec-title">{escape(title)}</h3>{sub_html}</div>'
         f"{tag_html}"
-        "</div>"
+        "</div></div>"
     )
     st.markdown(html, unsafe_allow_html=True)
 
@@ -935,7 +1031,7 @@ def render_plain_english_guide(
     body: str,
     icon_name: str = "stethoscope",
 ) -> None:
-    """Render a compact clinical plain-English explanation card with an SVG medical icon."""
+    """Render a compact clinical plain-English explanation card with single-side border."""
     icon_svg = get_hospital_icon(icon_name, color=PALETTE["navy"], size=16, stroke_width=2.0)
     html = (
         '<div class="guide-box">'
@@ -951,7 +1047,7 @@ def render_insight_box(
     body: str,
     icon_name: str = "shield_check",
 ) -> None:
-    """Render a compact teal clinical governance or operational insight callout with an SVG icon."""
+    """Render a teal clinical governance or operational insight callout with single-side border."""
     icon_svg = get_hospital_icon(icon_name, color=PALETTE["teal_dark"], size=16, stroke_width=2.0)
     html = (
         '<div class="insight-box">'
@@ -970,7 +1066,7 @@ def render_pulse_tile(
     icon_name: str = "activity",
     bar_color: str | None = None,
 ) -> None:
-    """Render a compact hospital telemetry progress tile."""
+    """Render a compact hospital telemetry progress tile with single-side left border."""
     clamped = max(0.0, min(100.0, float(pct)))
     icon_svg = get_hospital_icon(icon_name, color=PALETTE["teal_dark"], size=14, stroke_width=2.1)
     fill_style = (
