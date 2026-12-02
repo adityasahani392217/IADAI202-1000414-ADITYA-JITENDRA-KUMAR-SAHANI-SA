@@ -14,6 +14,7 @@ from src.config import (
     SEVERITY_ORDER,
 )
 from src.data_loader import load_aggregate_table, load_analysis_dataset
+from src.utils import get_hospital_icon
 
 DASHBOARD_COLUMNS = [
     "hospital_service_area",
@@ -156,14 +157,34 @@ def apply_global_filters(df: pd.DataFrame, mode: str) -> tuple[pd.DataFrame, boo
     ] or list(years)
 
     with st.sidebar:
+        db_icon = get_hospital_icon("database", color="#5EEAD4", size=14, stroke_width=2.1)
+        filter_icon = get_hospital_icon("filter", color="#5EEAD4", size=15, stroke_width=2.1)
         if mode == "full_local":
-            st.success(f"Full Local Data: {len(df):,} rows")
+            status_title = "LOCAL TELEMETRY ACTIVE"
+            status_val = f"Full SPARCS Dataset: {len(df):,} stays"
         else:
-            st.info(f"Cloud Mode: 2.09M Aggregates + {len(df):,} Sample")
+            status_title = "CLOUD TELEMETRY ACTIVE"
+            status_val = f"2.09M Aggregates + {len(df):,} Sample"
 
-        st.markdown("#### Global Filters")
+        st.markdown(
+            f'<div class="sidebar-status-card">'
+            f'<div class="sidebar-status-title"><span class="live-dot"></span>{db_icon}<span>{status_title}</span></div>'
+            f'<div class="sidebar-status-val">{status_val}</div>'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
 
-        if st.button("Reset All Filters", width="stretch", key="btn_reset_global_filters"):
+        st.markdown(
+            f'<div class="sidebar-section-lbl">{filter_icon}<span>Global Cohort Filters</span></div>',
+            unsafe_allow_html=True,
+        )
+
+        if st.button(
+            "Reset All Filters",
+            icon=":material/restart_alt:",
+            width="stretch",
+            key="btn_reset_global_filters",
+        ):
             _reset_filters()
             st.rerun()
 
@@ -275,15 +296,21 @@ def apply_global_filters(df: pd.DataFrame, mode: str) -> tuple[pd.DataFrame, boo
 
     with st.sidebar:
         st.divider()
-        st.caption(f"Active slice: **{len(filtered):,}** records")
+        bed_icon = get_hospital_icon("bed", color="#5EEAD4", size=14, stroke_width=2.1)
+        st.markdown(
+            f'<div style="display:flex;align-items:center;gap:0.45rem;font-size:0.82rem;color:#CBD5E1;margin-bottom:0.5rem;">'
+            f'{bed_icon}<span>Active Cohort: <strong style="color:#FFFFFF;">{len(filtered):,}</strong> inpatient stays</span></div>',
+            unsafe_allow_html=True,
+        )
         if not filtered.empty:
             export_cap = min(len(filtered), 10_000)
             csv_bytes = filtered.head(export_cap).to_csv(index=False).encode("utf-8")
             st.download_button(
-                label=f"Download Filtered CSV ({export_cap:,} rows)",
+                label=f"Export Filtered CSV ({export_cap:,} rows)",
                 data=csv_bytes,
                 file_name="mediscope_filtered_discharges.csv",
                 mime="text/csv",
+                icon=":material/download:",
                 width="stretch",
                 key="btn_download_filtered_csv",
             )

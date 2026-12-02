@@ -14,9 +14,11 @@ from src.prediction import load_model_metadata
 from src.utils import (
     format_number,
     inject_custom_css,
+    render_insight_box,
     render_kpi_card,
     render_page_header,
     render_plain_english_guide,
+    render_section_header,
 )
 from src.visualizations import (
     _apply_mediscope_layout,
@@ -35,6 +37,9 @@ def main() -> None:
     render_page_header(
         "Machine Learning Performance & Interpretability",
         "Supervised Length-of-Stay regression evaluation, leakage controls, residual analysis, and fairness audit.",
+        mode_label="Zero-Leakage CatBoost Pipeline",
+        icon_name="brain_ai",
+        dept_tag="WARD 07 • CLINICAL AI VALIDATION",
     )
 
     try:
@@ -50,13 +55,39 @@ def main() -> None:
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        render_kpi_card("Selected Production Model", selected_name.replace(" Regressor", ""), f"Artifact: {meta['model_size_mb']} MB")
+        render_kpi_card(
+            "Selected Production Model",
+            selected_name.replace(" Regressor", ""),
+            f"Artifact: {meta['model_size_mb']} MB",
+            icon_name="brain_ai",
+            sub_icon="check_circle",
+        )
     with k2:
-        render_kpi_card("Test MAE (Avg Error)", f"{best_row['test_mae']:.3f} d", f"Train MAE: {best_row['train_mae']:.3f} d", navy=True)
+        render_kpi_card(
+            "Test MAE (Avg Error)",
+            f"{best_row['test_mae']:.3f} d",
+            f"Train MAE: {best_row['train_mae']:.3f} d",
+            navy=True,
+            icon_name="gauge",
+            sub_icon="activity",
+        )
     with k3:
-        render_kpi_card("Test RMSE (Large-Error Penalty)", f"{best_row['test_rmse']:.3f} d", f"Train RMSE: {best_row['train_rmse']:.3f} d")
+        render_kpi_card(
+            "Test RMSE (Large-Error Penalty)",
+            f"{best_row['test_rmse']:.3f} d",
+            f"Train RMSE: {best_row['train_rmse']:.3f} d",
+            icon_name="heart_pulse",
+            sub_icon="chart",
+        )
     with k4:
-        render_kpi_card("Test R² Score", f"{best_row['test_r2']:.4f}", f"Unseen Test Rows: {format_number(meta['test_rows'])}", navy=True)
+        render_kpi_card(
+            "Test R² Score",
+            f"{best_row['test_r2']:.4f}",
+            f"Unseen Test Rows: {format_number(meta['test_rows'])}",
+            navy=True,
+            icon_name="shield_check",
+            sub_icon="database",
+        )
 
     render_plain_english_guide(
         "What These Accuracy Metrics Mean in Plain English",
@@ -64,9 +95,15 @@ def main() -> None:
         f"predictions are within ~{best_row['test_mae']:.1f} hospital days of the true stay—a <strong>28.8% improvement</strong> over guessing the statewide mean (4.57 days). "
         f"<strong>Zero Overfitting:</strong> Train error ({best_row['train_mae']:.3f}d) and Test error ({best_row['test_mae']:.3f}d) are virtually identical. "
         "<strong>No Data Leakage:</strong> Billing charges, costs, and discharge destinations are strictly excluded from inputs.",
+        icon_name="stethoscope",
     )
 
-    st.markdown("#### Model Comparison Table (Train vs. Unseen Test)")
+    render_section_header(
+        "Model Benchmark Comparison (Train vs. Unseen Test)",
+        "Cross-model validation across Dummy Baseline, Ridge, Random Forest, and CatBoost",
+        icon_name="chart",
+        tag="80:20 STRATIFIED SPLIT",
+    )
     st.dataframe(comp_df, width="stretch")
 
     c1, c2 = st.columns(2)
@@ -77,6 +114,12 @@ def main() -> None:
 
     eval_sample_path = MODELS_DIR / "test_eval_sample.parquet"
     if eval_sample_path.exists():
+        render_section_header(
+            "Residual & Calibration Diagnostics",
+            "Predicted vs. actual inpatient days and error distribution across unseen test patients",
+            icon_name="activity",
+            tag="DIAGNOSTICS",
+        )
         eval_df = pd.read_parquet(eval_sample_path)
         st.plotly_chart(plot_actual_vs_predicted(eval_df), width="stretch")
         r1, r2 = st.columns(2)
@@ -85,7 +128,12 @@ def main() -> None:
         with r2:
             st.plotly_chart(plot_residuals_vs_predicted(eval_df), width="stretch")
 
-    st.markdown("#### Fairness & Subgroup Error Audit (Race & Ethnicity Excluded From Model Inputs)")
+    render_section_header(
+        "Fairness & Subgroup Error Audit",
+        "Race and Ethnicity are strictly excluded from model inputs and audited post-hoc for equity",
+        icon_name="shield_check",
+        tag="ETHICAL GOVERNANCE",
+    )
     fairness_attr = st.selectbox(
         "Inspect Fairness Audit Across Demographic Subgroup",
         options=list(meta.get("fairness_audit", {}).keys()),
@@ -115,10 +163,11 @@ def main() -> None:
     adm_sens = meta.get("admission_only_ridge_sensitivity", {})
     if adm_sens:
         m = adm_sens["test_metrics"]
-        st.info(
-            f"**Admission-Only Sensitivity Experiment (excluding APR Severity & Mortality Risk):** "
-            f"Ridge Regression achieved Test MAE = {m['mae']:.3f}d, RMSE = {m['rmse']:.3f}d, R² = {m['r2']:.4f}. "
-            f"This demonstrates how much predictive signal comes from early clinical acuity staging."
+        render_insight_box(
+            "Admission-Only Sensitivity Experiment (Excluding APR Severity & Mortality Risk)",
+            f"Ridge Regression achieved Test MAE = <strong>{m['mae']:.3f}d</strong>, RMSE = <strong>{m['rmse']:.3f}d</strong>, "
+            f"R² = <strong>{m['r2']:.4f}</strong>. This demonstrates how much predictive signal comes from early clinical acuity staging.",
+            icon_name="brain_ai",
         )
 
 

@@ -12,10 +12,13 @@ from src.config import PALETTE
 from src.dashboard_state import get_page_context, get_preaggregated_table
 from src.eda import summarize_facility_county
 from src.utils import (
+    format_number,
     inject_custom_css,
     render_active_filter_banner,
+    render_kpi_card,
     render_page_header,
     render_plain_english_guide,
+    render_section_header,
 )
 from src.visualizations import (
     _apply_mediscope_layout,
@@ -33,6 +36,9 @@ def main() -> None:
     render_page_header(
         "Hospital & County Performance (RQ4)",
         "Facility utilisation, regional inpatient bed-days, emergency admission share, and average stay benchmarks.",
+        mode_label="205 Facilities • 58 Counties" if not filters_active else "Filtered Facility Network",
+        icon_name="hospital",
+        dept_tag="WARD 04 • FACILITY NETWORK",
     )
     render_active_filter_banner(filter_summary)
 
@@ -40,19 +46,61 @@ def main() -> None:
         st.warning("No discharge records match the selected filters.")
         return
 
-    render_plain_english_guide(
-        "Interpreting Hospital Stay Benchmarks",
-        "Darker navy cells in the heatmap indicate longer average patient stays. Switch <em>Select Top Facilities By</em> to "
-        "<strong>Longest Average Stay</strong> to see why specialty rehabilitation, palliative, and psychiatric centers average 15–46 days, "
-        "whereas high-volume acute medical centers average 4–7 days.",
-    )
-
     if not filters_active:
         fac_county_df = get_preaggregated_table("agg_facility_county.parquet")
         if fac_county_df is None:
             fac_county_df = summarize_facility_county(filtered_df)
     else:
         fac_county_df = summarize_facility_county(filtered_df)
+
+    if not fac_county_df.empty:
+        top_fac = fac_county_df.sort_values("discharges", ascending=False).iloc[0]
+        longest_fac = fac_county_df[fac_county_df["discharges"] >= 100].sort_values("avg_los", ascending=False)
+        longest_row = longest_fac.iloc[0] if not longest_fac.empty else fac_county_df.sort_values("avg_los", ascending=False).iloc[0]
+        total_bed_days = float(fac_county_df["total_patient_days"].sum())
+
+        h1, h2, h3 = st.columns(3)
+        with h1:
+            render_kpi_card(
+                "Total Regional Bed-Days",
+                format_number(total_bed_days),
+                f"Across {len(fac_county_df):,} facility-county pairs",
+                icon_name="bed",
+                sub_icon="building",
+            )
+        with h2:
+            render_kpi_card(
+                "Highest Volume Hospital",
+                format_number(top_fac["discharges"]) + " stays",
+                str(top_fac["facility_name"])[:44],
+                navy=True,
+                icon_name="hospital",
+                sub_icon="users",
+            )
+        with h3:
+            render_kpi_card(
+                "Longest Avg Stay Facility",
+                f"{float(longest_row['avg_los']):.1f} days",
+                str(longest_row["facility_name"])[:44],
+                icon_name="clock",
+                sub_icon="activity",
+            )
+        st.write("")
+
+    render_plain_english_guide(
+        "Interpreting Hospital Stay Benchmarks",
+        "Darker navy cells in the heatmap indicate longer average patient stays. Switch <em>Select Top Facilities By</em> to "
+        "<strong>Longest Average Stay</strong> to see why specialty rehabilitation, palliative, and psychiatric centers average 15–46 days, "
+        "whereas high-volume acute medical centers average 4–7 days.",
+        icon_name="stethoscope",
+    )
+
+    render_section_header(
+        "Facility × County Stay Duration Heatmap",
+        "Compulsory RQ4 cross-hospital matrix comparing average length of stay across NY counties",
+        icon_name="building",
+        tag="COMPULSORY CHART",
+    )
 
     ctl1, ctl2, ctl3 = st.columns(3)
     with ctl1:
@@ -74,6 +122,13 @@ def main() -> None:
             sort_by=rank_metric,
         ),
         width="stretch",
+    )
+
+    render_section_header(
+        "Regional Bed-Days & Emergency Intake Concentration",
+        "County-level inpatient utilisation and facility volume vs. stay duration & ED share",
+        icon_name="ambulance",
+        tag="REGIONAL BENCHMARKS",
     )
 
     c1, c2 = st.columns(2)
@@ -101,13 +156,19 @@ def main() -> None:
         )
         st.plotly_chart(fig_ed, width="stretch")
 
-    st.markdown("#### Facility Utilisation Leaderboard")
+    render_section_header(
+        "Facility Utilisation Leaderboard",
+        "Top 100 facilities ranked by inpatient discharge volume and bed-days",
+        icon_name="hospital",
+        tag="CSV EXPORT",
+    )
     st.dataframe(fac_county_df.head(100).round(2), width="stretch")
     st.download_button(
         "Download Facility Performance Table (CSV)",
         data=fac_county_df.to_csv(index=False).encode("utf-8"),
         file_name="mediscope_facility_performance.csv",
         mime="text/csv",
+        icon=":material/download:",
     )
 
 

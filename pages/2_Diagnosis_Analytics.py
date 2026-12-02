@@ -12,10 +12,13 @@ from src.config import PALETTE
 from src.dashboard_state import get_page_context, get_preaggregated_table
 from src.eda import summarize_diagnosis
 from src.utils import (
+    format_number,
     inject_custom_css,
     render_active_filter_banner,
+    render_kpi_card,
     render_page_header,
     render_plain_english_guide,
+    render_section_header,
 )
 from src.visualizations import (
     _apply_mediscope_layout,
@@ -33,12 +36,22 @@ def main() -> None:
     render_page_header(
         "Diagnosis Analytics (RQ1)",
         "Which medical diagnoses lead to the longest hospital stays, highest volume, and highest charges?",
+        mode_label="CCSR Clinical Coding",
+        icon_name="clipboard",
+        dept_tag="WARD 02 • DIAGNOSIS & CODING",
     )
     render_active_filter_banner(filter_summary)
 
     if filtered_df.empty:
         st.warning("No discharge records match the selected filters.")
         return
+
+    render_section_header(
+        "Clinical Filtering Controls",
+        "Adjust ranking depth, minimum discharge reliability threshold, and Major Diagnostic Category",
+        icon_name="filter",
+        tag="RQ1 CONTROLS",
+    )
 
     col_ctl1, col_ctl2, col_ctl3 = st.columns([1, 1, 2])
     with col_ctl1:
@@ -76,13 +89,49 @@ def main() -> None:
         st.warning("No diagnoses meet the minimum discharge threshold for your filter selection. Lower the threshold.")
         return
 
+    top_los_row = diag_df.sort_values("avg_los", ascending=False).iloc[0]
+    top_vol_row = diag_df.sort_values("discharges", ascending=False).iloc[0]
+    k1, k2, k3 = st.columns(3)
+    with k1:
+        render_kpi_card(
+            "Qualifying Diagnosis Codes",
+            format_number(len(diag_df)),
+            f"Min threshold: {int(min_discharges):,} discharges",
+            icon_name="clipboard",
+            sub_icon="check_circle",
+        )
+    with k2:
+        render_kpi_card(
+            "Longest Avg Stay Code",
+            f"{top_los_row['ccsr_diagnosis_code']} ({top_los_row['avg_los']:.1f}d)",
+            str(top_los_row["ccsr_diagnosis_description"])[:44],
+            navy=True,
+            icon_name="clock",
+            sub_icon="stethoscope",
+        )
+    with k3:
+        render_kpi_card(
+            "Highest Volume Code",
+            f"{top_vol_row['ccsr_diagnosis_code']} ({format_number(top_vol_row['discharges'])})",
+            str(top_vol_row["ccsr_diagnosis_description"])[:44],
+            icon_name="users",
+            sub_icon="hospital",
+        )
+
     render_plain_english_guide(
         "Key Clinical Takeaway",
         "Blood cancers (Acute Myeloid & Lymphoblastic Leukemia), stroke/brain injury sequelae, and severe psychiatric conditions "
         "(Schizophrenia Spectrum Disorders) require the longest inpatient stays (14–23 days on average). Meanwhile, childbirth (Liveborn), "
         "Septicemia, and COVID-19 account for the largest total number of hospital admissions.",
+        icon_name="stethoscope",
     )
 
+    render_section_header(
+        "Stay Duration & Admission Burden by Diagnosis",
+        "Compulsory RQ1 diagnosis ranking alongside admission volume and average billed charges",
+        icon_name="heart_pulse",
+        tag="COMPULSORY CHART",
+    )
     st.plotly_chart(plot_avg_stay_by_diagnosis(diag_df, top_n=top_n), width="stretch")
 
     c1, c2 = st.columns(2)
@@ -113,6 +162,12 @@ def main() -> None:
         )
         st.plotly_chart(fig_chg, width="stretch")
 
+    render_section_header(
+        "Acuity & Severity Mix Across Top Conditions",
+        "APR Illness Severity distribution for the 10 highest-volume diagnosis categories",
+        icon_name="activity",
+        tag="ACUITY BREAKDOWN",
+    )
     top10_codes = (
         diag_df.sort_values("discharges", ascending=False)
         .head(10)["ccsr_diagnosis_code"]
@@ -142,13 +197,19 @@ def main() -> None:
     )
     st.plotly_chart(fig_sev, width="stretch")
 
-    st.markdown("#### Diagnosis Summary Table")
+    render_section_header(
+        "Diagnosis Summary Table",
+        "Top 100 qualifying CCSR diagnoses sorted by stay duration and discharge count",
+        icon_name="clipboard",
+        tag="CLINICAL TABLE",
+    )
     st.dataframe(diag_df.head(100).round(2), width="stretch")
     st.download_button(
         "Download Diagnosis Summary (CSV)",
         data=diag_df.to_csv(index=False).encode("utf-8"),
         file_name="mediscope_diagnosis_summary.csv",
         mime="text/csv",
+        icon=":material/download:",
     )
 
 

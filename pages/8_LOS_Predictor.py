@@ -14,10 +14,13 @@ from src.prediction import (
     validate_prediction_inputs,
 )
 from src.utils import (
+    get_hospital_icon,
     inject_custom_css,
+    render_insight_box,
     render_kpi_card,
     render_page_header,
     render_plain_english_guide,
+    render_section_header,
 )
 
 
@@ -41,6 +44,54 @@ def _apply_preset(preset: dict[str, str], diag_labels: list[str]) -> None:
         st.session_state["pred_diag"] = matched[0]
 
 
+def _render_triage_horizon_card(pred_days: float, diag_code: str, diag_desc: str) -> None:
+    """Render an intuitive hospital ward triage & stay-horizon gauge card."""
+    if pred_days < 3.5:
+        tier_label = "Short Stay • Fast-Track Observation / Routine Ward"
+        badge_bg, badge_fg, badge_border = "#ECFDF5", "#047857", "#A7F3D0"
+        bar_grad = "linear-gradient(90deg, #10B981, #0D9488)"
+        triage_icon = "check_circle"
+    elif pred_days < 7.5:
+        tier_label = "Standard Inpatient Floor • Multi-Day Acute Care"
+        badge_bg, badge_fg, badge_border = "#EFF6FF", "#1D4ED8", "#BFDBFE"
+        bar_grad = "linear-gradient(90deg, #0D9488, #2563EB)"
+        triage_icon = "bed"
+    else:
+        tier_label = "Extended Stay • High-Acuity Step-Down / Complex Care"
+        badge_bg, badge_fg, badge_border = "#FFF1F2", "#BE123C", "#FECDD3"
+        bar_grad = "linear-gradient(90deg, #F59E0B, #E11D48)"
+        triage_icon = "ambulance"
+
+    # Scale bar cleanly against a 21-day visual planning horizon
+    horizon_pct = max(4.0, min(100.0, (pred_days / 21.0) * 100.0))
+    median_pos = (3.0 / 21.0) * 100.0
+    mean_pos = (5.75 / 21.0) * 100.0
+
+    badge_svg = get_hospital_icon(triage_icon, color=badge_fg, size=15, stroke_width=2.2)
+    bed_svg = get_hospital_icon("hospital", color="#10234B", size=18, stroke_width=2.1)
+
+    html = (
+        '<div class="triage-card">'
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.7rem;">'
+        f'<div style="display:flex;align-items:center;gap:0.5rem;font-weight:700;color:#10234B;font-size:0.96rem;">'
+        f'{bed_svg}<span>Bed Capacity &amp; Ward Allocation Forecast ({diag_code})</span></div>'
+        f'<span class="triage-badge" style="background:{badge_bg};color:{badge_fg};border:1px solid {badge_border};">'
+        f'{badge_svg}<span>{tier_label}</span></span>'
+        "</div>"
+        '<div style="position:relative;height:14px;background:#E2E8F0;border-radius:999px;overflow:visible;margin:0.5rem 0 0.45rem 0;">'
+        f'<div style="height:100%;width:{horizon_pct:.1f}%;background:{bar_grad};border-radius:999px;"></div>'
+        f'<div title="Statewide Median: 3.0d" style="position:absolute;left:{median_pos:.1f}%;top:-4px;bottom:-4px;width:2px;background:#0F172A;"></div>'
+        f'<div title="Statewide Mean: 5.75d" style="position:absolute;left:{mean_pos:.1f}%;top:-4px;bottom:-4px;width:2px;background:#0D9488;"></div>'
+        "</div>"
+        '<div style="display:flex;justify-content:space-between;font-size:0.76rem;color:#64748B;flex-wrap:wrap;gap:0.5rem;">'
+        f'<span><strong>0d</strong></span>'
+        f'<span>Markers: <strong>Median (3.0d)</strong> | <strong>Mean (5.75d)</strong> &bull; {diag_desc[:54]}</span>'
+        f'<span><strong>21d+ Horizon</strong></span>'
+        "</div></div>"
+    )
+    st.markdown(html, unsafe_allow_html=True)
+
+
 def main() -> None:
     if not st.session_state.get("_nav_shell_active"):
         inject_custom_css()
@@ -48,6 +99,9 @@ def main() -> None:
     render_page_header(
         "Interactive Length-of-Stay Predictor",
         "Operational bed-day forecasting powered by the validated MediScope AI CatBoost regression pipeline.",
+        mode_label="CatBoost Clinical Triage Engine",
+        icon_name="gauge",
+        dept_tag="WARD 08 • ADMISSION TRIAGE FORECAST",
     )
 
     try:
@@ -74,15 +128,27 @@ def main() -> None:
     }
 
     render_plain_english_guide(
-        "How to Use the Predictor",
-        "Choose a <strong>Quick Example Preset</strong> below or customize the patient's admission profile manually, then click "
-        "<strong>Predict Length of Stay</strong>. The model outputs expected inpatient days to support hospital bed planning.",
+        "How to Use the Bed-Day Predictor",
+        "Choose a <strong>Quick Clinical Preset</strong> below or customize the patient's admission profile manually, then click "
+        "<strong>Predict Length of Stay</strong>. The model outputs expected inpatient days and ward capacity tier to support hospital bed planning.",
+        icon_name="stethoscope",
+    )
+
+    render_section_header(
+        "Quick Clinical Admission Presets",
+        "Populate realistic inpatient scenarios with one click to test acuity sensitivity",
+        icon_name="ambulance",
+        tag="3 PRESETS",
     )
 
     # Quick clinical presets for easy exploration
     p1, p2, p3 = st.columns(3)
     with p1:
-        if st.button("Preset: Routine Newborn (Minor)", width="stretch"):
+        if st.button(
+            "Routine Newborn (Minor)",
+            icon=":material/child_care:",
+            width="stretch",
+        ):
             _apply_preset(
                 {
                     "age_group": "0 to 17",
@@ -97,7 +163,11 @@ def main() -> None:
                 diag_labels,
             )
     with p2:
-        if st.button("Preset: Elderly Septicemia (Major)", width="stretch"):
+        if st.button(
+            "Elderly Septicemia (Major)",
+            icon=":material/emergency:",
+            width="stretch",
+        ):
             _apply_preset(
                 {
                     "age_group": "70 or Older",
@@ -112,7 +182,11 @@ def main() -> None:
                 diag_labels,
             )
     with p3:
-        if st.button("Preset: Acute Leukemia (Extreme)", width="stretch"):
+        if st.button(
+            "Acute Leukemia (Extreme)",
+            icon=":material/biotech:",
+            width="stretch",
+        ):
             _apply_preset(
                 {
                     "age_group": "50 to 69",
@@ -137,8 +211,14 @@ def main() -> None:
     st.session_state.setdefault("pred_risk", "Moderate" if "Moderate" in opts["apr_risk_of_mortality"] else opts["apr_risk_of_mortality"][0])
     st.session_state.setdefault("pred_diag", diag_labels[0])
 
+    render_section_header(
+        "Patient Admission & Clinical Acuity Profile",
+        "Enter triage-time demographics, care pathway, APR acuity staging, and CCSR diagnosis",
+        icon_name="clipboard",
+        tag="INPATIENT INTAKE",
+    )
+
     with st.form("los_predictor_form"):
-        st.markdown("#### Patient Admission & Clinical Acuity Profile")
         c1, c2, c3 = st.columns(3)
         with c1:
             age_group = st.selectbox("Age Group", options=opts["age_group"], key="pred_age")
@@ -174,7 +254,12 @@ def main() -> None:
                 key="pred_diag",
             )
 
-        submitted = st.form_submit_button("Predict Length of Stay", type="primary", width="stretch")
+        submitted = st.form_submit_button(
+            "Predict Length of Stay",
+            type="primary",
+            icon=":material/bed:",
+            width="stretch",
+        )
 
     if submitted:
         diag_info = label_to_diag[selected_diag_label]
@@ -202,13 +287,18 @@ def main() -> None:
             else ("Standard Inpatient (4–7 days)" if pred_days < 7.5 else "Extended Stay (8+ days)")
         )
 
-        st.success("Prediction generated successfully using the validated pipeline.")
+        st.success("Bed-day forecast generated successfully using the validated CatBoost pipeline.", icon=":material/check_circle:")
+
+        _render_triage_horizon_card(pred_days, diag_info["code"], diag_info["description"])
+
         r1, r2, r3 = st.columns(3)
         with r1:
             render_kpi_card(
                 "Predicted Length of Stay",
                 f"{pred_days:.1f} Days",
                 f"Capacity Tier: {tier}",
+                icon_name="bed",
+                sub_icon="clock",
             )
         with r2:
             render_kpi_card(
@@ -216,24 +306,23 @@ def main() -> None:
                 diag_info["code"],
                 diag_info["description"][:48],
                 navy=True,
+                icon_name="clipboard",
+                sub_icon="stethoscope",
             )
         with r3:
             render_kpi_card(
                 "Statewide Context (vs. Median 3.0d)",
                 f"{pred_days - 3.0:+.1f}d vs. Median",
                 f"Model: {meta['selected_model'].replace(' Regressor', '')}",
+                icon_name="heart_pulse",
+                sub_icon="brain_ai",
             )
 
-        st.markdown(
-            """
-            <div class="insight-box">
-                <strong>Important Disclaimer:</strong> This prediction is a statistical estimate derived from
-                historical 2021 New York State SPARCS inpatient discharges to support hospital bed planning,
-                staffing, and operational scheduling. It is <strong>not</strong> a clinical decision, medical
-                diagnosis, or treatment recommendation.
-            </div>
-            """,
-            unsafe_allow_html=True,
+        render_insight_box(
+            "Clinical Governance Disclaimer",
+            "This prediction is a statistical estimate derived from historical 2021 New York State SPARCS inpatient discharges to support hospital bed planning, "
+            "staffing, and operational scheduling. It is <strong>not</strong> a clinical decision, medical diagnosis, or treatment recommendation.",
+            icon_name="shield_check",
         )
 
 
