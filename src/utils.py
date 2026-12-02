@@ -346,10 +346,9 @@ def inject_custom_css() -> None:
         }}
         .sidebar-status-card {{
             background: rgba(13, 148, 136, 0.22);
-            border: 1px solid rgba(94, 234, 212, 0.35);
-            border-left: 4px solid #5EEAD4;
-            border-radius: 12px;
-            padding: 0.6rem 0.8rem;
+            border: 1px solid rgba(94, 234, 212, 0.38);
+            border-radius: 14px;
+            padding: 0.65rem 0.85rem;
             margin-bottom: 0.7rem;
         }}
         .sidebar-status-title {{
@@ -403,17 +402,17 @@ def inject_custom_css() -> None:
             flex-shrink: 0;
         }}
 
-        /* Clean AI Brand Header with ONLY One-Side Colored Left Border */
+        /* Clean AI Brand Header with Uniform Glassmorphic Border */
         .mediscope-header {{
             position: relative;
             overflow: hidden;
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
             border: 1px solid #D5E4EC;
-            border-left: 5px solid {PALETTE["teal"]};
-            border-radius: 16px;
-            padding: 0.82rem 1.2rem;
-            margin-bottom: 0.85rem;
-            box-shadow: 0 8px 22px rgba(15, 41, 51, 0.08);
+            border-radius: 20px;
+            padding: 0.88rem 1.25rem;
+            margin-bottom: 0.88rem;
+            box-shadow: 0 8px 24px rgba(15, 41, 51, 0.08);
         }}
         .mediscope-dept-pill {{
             display: inline-flex;
@@ -459,7 +458,7 @@ def inject_custom_css() -> None:
             white-space: nowrap;
         }}
 
-        /* 3-Panel Clinical AI Studio Grid (inspired by clean studio UI, single-side border) */
+        /* 3-Panel Clinical AI Studio Grid */
         .studio-grid {{
             display: grid;
             grid-template-columns: 1fr 1.35fr 1fr;
@@ -468,23 +467,24 @@ def inject_custom_css() -> None:
             margin: 0.2rem 0 0.85rem 0;
         }}
         .studio-panel {{
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 18px;
-            padding: 0.9rem 1rem;
-            box-shadow: 0 8px 22px rgba(15, 41, 51, 0.08);
+            border-radius: 20px;
+            padding: 0.95rem 1.05rem;
+            box-shadow: 0 8px 24px rgba(15, 41, 51, 0.08);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
         }}
         .studio-panel.ai-navy {{
-            border-left-color: {PALETTE["navy"]};
+            border-color: #C7D7E8;
         }}
         .studio-panel:hover {{
             transform: translateY(-3px);
-            box-shadow: 0 14px 28px rgba(13, 148, 136, 0.14);
+            border-color: rgba(13, 148, 136, 0.55);
+            box-shadow: 0 14px 30px rgba(13, 148, 136, 0.14);
         }}
         .eyebrow {{
             font-size: 0.70rem;
@@ -507,20 +507,19 @@ def inject_custom_css() -> None:
             border-radius: 999px;
         }}
 
-        /* Compact Telemetry Quick-Bar (single-side left border) */
+        /* Compact Telemetry Quick-Bar */
         .telemetry-ribbon {{
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 0.45rem;
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.96);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["navy"]};
-            border-radius: 14px;
-            padding: 0.45rem 0.8rem;
+            border-radius: 16px;
+            padding: 0.48rem 0.85rem;
             margin-bottom: 0.75rem;
-            box-shadow: 0 5px 14px rgba(15, 41, 51, 0.06);
+            box-shadow: 0 6px 16px rgba(15, 41, 51, 0.06);
         }}
         .telemetry-chip {{
             display: inline-flex;
@@ -538,23 +537,24 @@ def inject_custom_css() -> None:
             font-weight: 800;
         }}
 
-        /* Fixed KPI Cards: Colored Border ONLY on One Side (Left), Clean Rounded Pop */
+        /* Proper AI KPI Cards: Uniform Clean Border & Elevated Glass Pop */
         .kpi-card {{
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 16px;
-            padding: 0.78rem 0.92rem;
-            box-shadow: 0 7px 18px rgba(15, 41, 51, 0.08);
-            transition: transform 0.16s ease, box-shadow 0.16s ease;
+            border-radius: 18px;
+            padding: 0.82rem 0.95rem;
+            box-shadow: 0 7px 20px rgba(15, 41, 51, 0.07);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
             height: 100%;
         }}
         .kpi-card:hover {{
             transform: translateY(-3px);
-            box-shadow: 0 12px 26px rgba(13, 148, 136, 0.16);
+            border-color: rgba(13, 148, 136, 0.55);
+            box-shadow: 0 12px 26px rgba(13, 148, 136, 0.15);
         }}
         .kpi-card.navy-accent {{
-            border-left-color: {PALETTE["navy"]};
+            border-color: #CBD9E8;
         }}
         .kpi-top {{
             display: flex;
@@ -663,18 +663,18 @@ def inject_custom_css() -> None:
             text-transform: uppercase;
         }}
 
-        /* Compact Quick-Pulse Strip (single-side left border) */
+        /* Compact Quick-Pulse Strip */
         .pulse-tile {{
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.96);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 14px;
-            padding: 0.58rem 0.85rem;
-            box-shadow: 0 6px 15px rgba(15, 41, 51, 0.07);
-            transition: transform 0.15s ease;
+            border-radius: 16px;
+            padding: 0.62rem 0.88rem;
+            box-shadow: 0 6px 16px rgba(15, 41, 51, 0.07);
+            transition: transform 0.15s ease, border-color 0.15s ease;
         }}
         .pulse-tile:hover {{
             transform: translateY(-2px);
+            border-color: rgba(13, 148, 136, 0.5);
         }}
         .pulse-tile-top {{
             display: flex;
@@ -714,23 +714,23 @@ def inject_custom_css() -> None:
             margin-top: 0.22rem;
         }}
 
-        /* Quick-Launch Ward Tiles: Colored Border ONLY on Left Side */
+        /* Quick-Launch Ward Tiles: Clean Uniform AI Card */
         .quick-ward {{
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.96);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 15px;
-            padding: 0.68rem 0.82rem 0.58rem 0.82rem;
-            box-shadow: 0 7px 18px rgba(15, 41, 51, 0.08);
+            border-radius: 18px;
+            padding: 0.72rem 0.86rem 0.62rem 0.86rem;
+            box-shadow: 0 7px 18px rgba(15, 41, 51, 0.07);
             margin-bottom: 0.25rem;
-            transition: transform 0.16s ease, box-shadow 0.16s ease;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
         }}
         .quick-ward:hover {{
             transform: translateY(-3px);
-            box-shadow: 0 12px 24px rgba(13, 148, 136, 0.16);
+            border-color: rgba(13, 148, 136, 0.55);
+            box-shadow: 0 12px 24px rgba(13, 148, 136, 0.15);
         }}
         .quick-ward.navy {{
-            border-left-color: {PALETTE["navy"]};
+            border-color: #CBD9E8;
         }}
         .quick-ward-top {{
             display: flex;
@@ -779,21 +779,20 @@ def inject_custom_css() -> None:
             line-height: 1.3;
         }}
 
-        /* Guide & Insight Callouts (Single-Side Left Border) */
+        /* Guide & Insight Callouts (Uniform Clean AI Border) */
         .guide-box {{
             display: flex;
             align-items: center;
             gap: 0.72rem;
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.96);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["navy"]};
-            border-radius: 14px;
-            padding: 0.65rem 0.95rem;
+            border-radius: 16px;
+            padding: 0.68rem 0.98rem;
             color: {PALETTE["text_primary"]};
             font-size: 0.84rem;
             margin: 0.55rem 0 0.75rem 0;
             line-height: 1.44;
-            box-shadow: 0 5px 14px rgba(15, 41, 51, 0.06);
+            box-shadow: 0 6px 16px rgba(15, 41, 51, 0.06);
         }}
         .guide-icon-wrap {{
             width: 32px;
@@ -809,16 +808,15 @@ def inject_custom_css() -> None:
             display: flex;
             align-items: center;
             gap: 0.72rem;
-            background: #F0FDFA;
+            background: #EFFAF8;
             border: 1px solid #BFE7E2;
-            border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 14px;
-            padding: 0.68rem 0.95rem;
+            border-radius: 16px;
+            padding: 0.7rem 0.98rem;
             color: {PALETTE["navy"]};
             font-size: 0.84rem;
             margin: 0.6rem 0 0.8rem 0;
             line-height: 1.44;
-            box-shadow: 0 5px 14px rgba(13, 148, 136, 0.08);
+            box-shadow: 0 6px 16px rgba(13, 148, 136, 0.07);
         }}
         .insight-icon-wrap {{
             width: 32px;
@@ -836,24 +834,22 @@ def inject_custom_css() -> None:
             gap: 0.5rem;
             background: #FFFBEB;
             border: 1px solid #FCD34D;
-            border-left: 4px solid #D97706;
-            border-radius: 12px;
-            padding: 0.5rem 0.88rem;
+            border-radius: 14px;
+            padding: 0.52rem 0.9rem;
             color: #78350F;
             font-size: 0.83rem;
             font-weight: 600;
             margin-bottom: 0.72rem;
         }}
 
-        /* Triage & Bed Capacity Meter (Page 8 - Single-Side Left Border) */
+        /* Triage & Bed Capacity Meter (Page 8) */
         .triage-card {{
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.96);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["navy"]};
-            border-radius: 16px;
-            padding: 0.9rem 1.1rem;
+            border-radius: 18px;
+            padding: 0.95rem 1.15rem;
             margin: 0.55rem 0 0.85rem 0;
-            box-shadow: 0 8px 20px rgba(15, 41, 51, 0.08);
+            box-shadow: 0 8px 22px rgba(15, 41, 51, 0.08);
         }}
         .triage-badge {{
             display: inline-flex;
@@ -876,28 +872,25 @@ def inject_custom_css() -> None:
             font-weight: 600 !important;
         }}
         div[data-testid="stPlotlyChart"] {{
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.97);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 16px;
-            padding: 0.4rem 0.5rem 0.15rem 0.5rem;
-            box-shadow: 0 8px 22px rgba(15, 41, 51, 0.08);
+            border-radius: 18px;
+            padding: 0.45rem 0.55rem 0.18rem 0.55rem;
+            box-shadow: 0 8px 24px rgba(15, 41, 51, 0.07);
         }}
         div[data-testid="stDataFrame"] {{
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.97);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["navy"]};
-            border-radius: 14px;
-            padding: 0.3rem;
-            box-shadow: 0 7px 18px rgba(15, 41, 51, 0.07);
+            border-radius: 16px;
+            padding: 0.35rem;
+            box-shadow: 0 7px 18px rgba(15, 41, 51, 0.06);
         }}
         div[data-testid="stForm"] {{
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.97);
             border: 1px solid #D5E4EC;
-            border-left: 4px solid {PALETTE["teal"]};
-            border-radius: 16px;
-            padding: 0.95rem 1.1rem;
-            box-shadow: 0 8px 20px rgba(15, 41, 51, 0.08);
+            border-radius: 18px;
+            padding: 1rem 1.15rem;
+            box-shadow: 0 8px 22px rgba(15, 41, 51, 0.07);
         }}
         div[data-testid="stPageLink"] a {{
             border-radius: 99px;

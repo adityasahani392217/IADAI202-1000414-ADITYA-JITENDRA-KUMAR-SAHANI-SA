@@ -5,6 +5,7 @@
 # MediScope AI: Hospital Inpatient Analytics & LOS Intelligence
 ### *Clinical Command Center, Statistical Benchmarking & Zero-Leakage CatBoost Bed-Day Forecasting*
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://iadai202-1000414-aditya-jitendra-kumar-sahani-sa.streamlit.app/)
 [![Python 3.13](https://img.shields.io/badge/python-3.13+-0D9488.svg)](https://www.python.org/)
 [![Framework: Streamlit](https://img.shields.io/badge/framework-Streamlit%201.50+-FF4B4B.svg)](https://streamlit.io/)
 [![Charts: Plotly](https://img.shields.io/badge/charts-Plotly%205.22+-10234B.svg)](https://plotly.com/python/)
@@ -19,8 +20,8 @@
 > **Scenario Track:** Scenario 2 — Hospital Inpatient Discharges Dashboard (*MediScope Health Analytics*)  
 > **Student Developer:** Aditya Jitendra Kumar Sahani (`1000414`)  
 > **Dataset Source:** New York State Department of Health — SPARCS De-Identified Inpatient Discharges (`2021`)  
-> **GitHub Repository URL:** [https://github.com/adityasahani392217/IADAI202-1000414-ADITYA-JITENDRA-KUMAR-SAHANI-SA](https://github.com/adityasahani392217/IADAI202-1000414-ADITYA-JITENDRA-KUMAR-SAHANI-SA)  
-> **Live Streamlit App URL:** `[Deploy via share.streamlit.io -> main / app.py]`
+> **Live Interactive Application:** [https://iadai202-1000414-aditya-jitendra-kumar-sahani-sa.streamlit.app/](https://iadai202-1000414-aditya-jitendra-kumar-sahani-sa.streamlit.app/)  
+> **GitHub Repository URL:** [https://github.com/adityasahani392217/IADAI202-1000414-ADITYA-JITENDRA-KUMAR-SAHANI-SA](https://github.com/adityasahani392217/IADAI202-1000414-ADITYA-JITENDRA-KUMAR-SAHANI-SA)
 
 ---
 
@@ -145,7 +146,7 @@ MediScope-AI/
 
 ## 5. Interface Architecture & Live Screenshot Gallery
 
-MediScope AI organizes hospital intelligence into a **Clinical Command Hub** (`app.py`) plus **8 specialized hospital wards** (`pages/1_Overview.py` – `pages/8_LOS_Predictor.py`), all connected by persistent global cohort filters and single-side left-bordered glassmorphic cards over a subtle medical-plus (`+`) clinical canvas.
+MediScope AI organizes hospital intelligence into a **Clinical Command Hub** (`app.py`) plus **8 specialized hospital wards** (`pages/1_Overview.py` – `pages/8_LOS_Predictor.py`), all connected by persistent global cohort filters and uniform glassmorphic AI cards over a subtle medical-plus (`+`) clinical canvas.
 
 ```mermaid
 flowchart TD
@@ -160,7 +161,7 @@ flowchart TD
 ```
 
 ### 5.1 Clinical AI Command Hub (`00_command_hub.png`)
-Features the MediScope AI logo header, a 3-panel Clinical AI Studio (`Bed Telemetry`, `MediScope AI Clinical Coach`, `AI Triage Vault`), 4 single-side bordered KPI cards, and a compact 4×2 Quick Ward Access grid.
+Features the MediScope AI logo header, a 3-panel Clinical AI Studio (`Bed Telemetry`, `MediScope AI Clinical Coach`, `AI Triage Vault`), 4 clean glassmorphic KPI cards, and a compact 4×2 Quick Ward Access grid.
 
 <div align="center">
 <img src="screenshots/00_command_hub.png" alt="MediScope AI Clinical Command Hub" width="850" style="border-radius: 12px; border: 1.5px solid #0D9488; box-shadow: 0 8px 24px rgba(15,41,51,0.12);"/>
@@ -299,6 +300,7 @@ streamlit run app.py
 
 1. Ensure `app.py`, `pages/`, `src/`, `assets/`, `data/aggregates/`, `models/`, `requirements.txt`, and `.streamlit/config.toml` are pushed to `main`.
 2. Connect repository `adityasahani392217/IADAI202-1000414-ADITYA-JITENDRA-KUMAR-SAHANI-SA` on [share.streamlit.io](https://share.streamlit.io/) with branch `main` and main file path `app.py`.
+3. **Live App:** [https://iadai202-1000414-aditya-jitendra-kumar-sahani-sa.streamlit.app/](https://iadai202-1000414-aditya-jitendra-kumar-sahani-sa.streamlit.app/)
 
 ---
 
