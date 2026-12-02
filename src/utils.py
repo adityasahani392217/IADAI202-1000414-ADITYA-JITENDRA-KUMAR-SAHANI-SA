@@ -170,6 +170,51 @@ def get_mediscope_logo_svg(size: int = 42) -> str:
     return svg
 
 
+def get_doctor_nurse_svg(width: int = 156, height: int = 104) -> str:
+    """Return a crisp vector illustration of a Doctor and Nurse clinical care team."""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 180 120" fill="none" class="ai-bob">'
+        '<rect x="6" y="8" width="168" height="104" rx="18" fill="#EAF6F5" stroke="#BFE7E2" stroke-width="1.5"/>'
+        # Subtle medical plus badge at top center
+        '<circle cx="90" cy="24" r="10" fill="#0D9488"/>'
+        '<path d="M90 19V29M85 24H95" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>'
+        # Doctor (Left)
+        '<g transform="translate(24, 24)">'
+        '<path d="M12 84C12 66 20 58 34 58C48 58 56 66 56 84Z" fill="#FFFFFF" stroke="#10234B" stroke-width="1.6"/>'
+        '<path d="M26 58L34 72L42 58" fill="#E6F5F4"/>'
+        '<path d="M29 58L34 69L39 58" stroke="#0D9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        # Stethoscope around doctor neck
+        '<path d="M22 60C22 72 28 76 34 76C40 76 46 72 46 60" stroke="#10234B" stroke-width="2" stroke-linecap="round"/>'
+        '<circle cx="46" cy="70" r="3" fill="#0D9488" stroke="#10234B" stroke-width="1.2"/>'
+        # Doctor head & hair
+        '<circle cx="34" cy="39" r="14" fill="#F3C6A5" stroke="#10234B" stroke-width="1.5"/>'
+        '<path d="M20 37C20 27 26 22 34 22C42 22 48 27 48 37C44 31 38 30 34 30C29 30 24 32 20 37Z" fill="#1E293B"/>'
+        '<circle cx="29" cy="40" r="1.6" fill="#0F172A"/>'
+        '<circle cx="39" cy="40" r="1.6" fill="#0F172A"/>'
+        '<path d="M30 46Q34 49 38 46" stroke="#9A3412" stroke-width="1.6" stroke-linecap="round"/>'
+        '<text x="34" y="96" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="800" fill="#10234B">DOCTOR</text>'
+        '</g>'
+        # Nurse (Right)
+        '<g transform="translate(88, 24)">'
+        '<path d="M12 84C12 66 20 58 34 58C48 58 56 66 56 84Z" fill="#0D9488" stroke="#0F766E" stroke-width="1.6"/>'
+        '<path d="M27 58L34 66L41 58" fill="#CCFBF1"/>'
+        # Clipboard in nurse hand
+        '<rect x="44" y="66" width="13" height="16" rx="2.5" fill="#FFFFFF" stroke="#10234B" stroke-width="1.3"/>'
+        '<path d="M47 71H54M47 75H52" stroke="#0D9488" stroke-width="1.4" stroke-linecap="round"/>'
+        # Nurse head, hair & nurse cap with cross
+        '<circle cx="34" cy="39" r="14" fill="#F5CBA7" stroke="#10234B" stroke-width="1.5"/>'
+        '<path d="M20 39C20 28 26 23 34 23C42 23 48 28 48 39C45 33 40 31 34 31C28 31 23 33 20 39Z" fill="#334155"/>'
+        '<path d="M24 23L27 14H41L44 23Z" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>'
+        '<path d="M34 16V21M31.5 18.5H36.5" stroke="#E11D48" stroke-width="1.7" stroke-linecap="round"/>'
+        '<circle cx="29" cy="40" r="1.6" fill="#0F172A"/>'
+        '<circle cx="39" cy="40" r="1.6" fill="#0F172A"/>'
+        '<path d="M30 46Q34 49 38 46" stroke="#9A3412" stroke-width="1.6" stroke-linecap="round"/>'
+        '<text x="34" y="96" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="800" fill="#0F766E">NURSE</text>'
+        '</g>'
+        '</svg>'
+    )
+
+
 def get_ai_assistant_svg(size: int = 96) -> str:
     """Return an animated clinical AI hospital assistant emblem for the Studio Grid."""
     svg = (
@@ -260,9 +305,9 @@ def inject_custom_css() -> None:
         }}
         .block-container,
         [data-testid="stMainBlockContainer"] {{
-            padding-top: 3.05rem !important;
-            padding-bottom: 2.2rem;
-            max-width: 1420px;
+            padding-top: 2.75rem !important;
+            padding-bottom: 1.5rem;
+            max-width: 1380px;
         }}
         header[data-testid="stHeader"] {{
             background: rgba(212, 230, 240, 0.80);
@@ -402,17 +447,17 @@ def inject_custom_css() -> None:
             flex-shrink: 0;
         }}
 
-        /* Clean AI Brand Header with Uniform Glassmorphic Border */
+        /* Clean AI Brand Header (Compact) */
         .mediscope-header {{
             position: relative;
             overflow: hidden;
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(12px);
             border: 1px solid #D5E4EC;
-            border-radius: 20px;
-            padding: 0.88rem 1.25rem;
-            margin-bottom: 0.88rem;
-            box-shadow: 0 8px 24px rgba(15, 41, 51, 0.08);
+            border-radius: 18px;
+            padding: 0.68rem 1.1rem;
+            margin-bottom: 0.68rem;
+            box-shadow: 0 6px 18px rgba(15, 41, 51, 0.07);
         }}
         .mediscope-dept-pill {{
             display: inline-flex;
@@ -458,21 +503,21 @@ def inject_custom_css() -> None:
             white-space: nowrap;
         }}
 
-        /* 3-Panel Clinical AI Studio Grid */
+        /* 3-Panel Clinical AI Studio Grid (Compact) */
         .studio-grid {{
             display: grid;
-            grid-template-columns: 1fr 1.35fr 1fr;
-            gap: 14px;
+            grid-template-columns: 1fr 1.45fr 1fr;
+            gap: 12px;
             align-items: stretch;
-            margin: 0.2rem 0 0.85rem 0;
+            margin: 0.1rem 0 0.68rem 0;
         }}
         .studio-panel {{
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(12px);
             border: 1px solid #D5E4EC;
-            border-radius: 20px;
-            padding: 0.95rem 1.05rem;
-            box-shadow: 0 8px 24px rgba(15, 41, 51, 0.08);
+            border-radius: 18px;
+            padding: 0.78rem 0.92rem;
+            box-shadow: 0 6px 18px rgba(15, 41, 51, 0.07);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -893,21 +938,22 @@ def inject_custom_css() -> None:
             box-shadow: 0 8px 22px rgba(15, 41, 51, 0.07);
         }}
         div[data-testid="stPageLink"] a {{
-            border-radius: 99px;
+            border-radius: 14px;
             border: 1px solid #CFE0E8;
-            background: #FFFFFF;
-            padding: 0.34rem 0.72rem;
-            font-size: 0.79rem;
+            background: rgba(255, 255, 255, 0.97);
+            padding: 0.56rem 0.85rem;
+            font-size: 0.83rem;
             font-weight: 700;
             color: {PALETTE["navy"]};
-            box-shadow: 0 4px 10px rgba(15, 41, 51, 0.06);
-            transition: all 0.15s ease;
+            box-shadow: 0 5px 14px rgba(15, 41, 51, 0.06);
+            transition: all 0.16s ease;
         }}
         div[data-testid="stPageLink"] a:hover {{
             border-color: {PALETTE["teal"]};
             background: #E6F5F4;
             color: {PALETTE["teal_dark"]};
             transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(13, 148, 136, 0.14);
         }}
         @media (max-width: 960px) {{
             .studio-grid {{ grid-template-columns: 1fr; }}
