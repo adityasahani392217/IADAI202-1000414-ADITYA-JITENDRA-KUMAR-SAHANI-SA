@@ -33,22 +33,24 @@ from src.utils import (
     render_plain_english_guide,
     render_pulse_tile,
     render_section_header,
+    render_telemetry_ribbon,
 )
 
 
 def _render_dept_module_card(
     page_path: str,
     dept_code: str,
+    stat_pill: str,
     title: str,
     description: str,
     svg_icon: str,
     material_icon: str,
     navy: bool = False,
 ) -> None:
-    """Render a hospital department launchpad card paired with a native Streamlit page link."""
+    """Render a glassmorphic hospital department bento card paired with a native page link."""
     cls = "dept-card navy" if navy else "dept-card"
     icon_color = PALETTE["navy"] if navy else PALETTE["teal_dark"]
-    icon_html = get_hospital_icon(svg_icon, color=icon_color, size=18, stroke_width=2.1)
+    icon_html = get_hospital_icon(svg_icon, color=icon_color, size=19, stroke_width=2.1)
     st.markdown(
         f'<div class="{cls}">'
         '<div class="dept-card-hdr">'
@@ -56,13 +58,15 @@ def _render_dept_module_card(
         f'<div class="dept-icon-pill">{icon_html}</div>'
         f'<div class="dept-card-title">{title}</div>'
         "</div>"
+        '<div class="dept-badges">'
+        f'<span class="dept-stat-pill">{stat_pill}</span>'
         f'<span class="dept-code-tag">{dept_code}</span>'
-        "</div>"
+        "</div></div>"
         f'<p class="dept-card-desc">{description}</p>'
         "</div>",
         unsafe_allow_html=True,
     )
-    st.page_link(page_path, label=f"Open {title}", icon=material_icon, width="stretch")
+    st.page_link(page_path, label=f"Enter {title}", icon=material_icon, width="stretch")
 
 
 def render_home_page() -> None:
@@ -79,7 +83,7 @@ def render_home_page() -> None:
         "New York State SPARCS De-Identified Inpatient Analytics & Bed-Capacity Intelligence (2021)",
         mode_label=mode_label,
         icon_name="hospital",
-        dept_tag="CLINICAL COMMAND HUB",
+        dept_tag="CLINICAL COMMAND HUB • LIVE TELEMETRY",
     )
     render_active_filter_banner(filter_summary)
 
@@ -91,6 +95,16 @@ def render_home_page() -> None:
 
     summary = get_full_eda_summary()
     kpis = summary["kpis"] if (not filters_active and summary) else compute_core_kpis(filtered_df)
+
+    render_telemetry_ribbon(
+        [
+            ("database", "Registry", "NYS SPARCS 2021"),
+            ("bed", "Cohort Stays", format_number(kpis["total_discharges"])),
+            ("ambulance", "ED Intake", f"{kpis['ed_pct']:.1f}%"),
+            ("building", "Hospital Network", f"{kpis['unique_facilities']} Sites / {kpis['unique_counties']} Counties"),
+            ("brain_ai", "Forecast Engine", "CatBoost LOS Pipeline"),
+        ]
+    )
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
@@ -172,21 +186,21 @@ def render_home_page() -> None:
     )
 
     modules = [
-        ("pages/1_Overview.py", "WARD 01", "Executive Overview", "Statewide discharge telemetry, admission channels, and medical vs. surgical caseload.", "chart", ":material/bar_chart:", False),
-        ("pages/2_Diagnosis_Analytics.py", "WARD 02", "Diagnosis Analytics", "Longest average hospital stays, top high-volume conditions, and severity mix by CCSR code.", "clipboard", ":material/medical_services:", True),
-        ("pages/3_Financial_Analytics.py", "WARD 03", "Financial Analytics", "Charges vs. costs across illness severity tiers, patient age brackets, and gender.", "dollar_shield", ":material/payments:", False),
-        ("pages/4_Hospital_Performance.py", "WARD 04", "Hospital Performance", "Facility × county average stay heatmap, regional bed-days, and ED intake share.", "hospital", ":material/local_hospital:", True),
-        ("pages/5_Payment_Analytics.py", "WARD 05", "Payment Analytics", "Primary insurance mix (Medicare, Medicaid, Private) and secondary coverage patterns.", "receipt", ":material/receipt_long:", False),
-        ("pages/6_Length_of_Stay.py", "WARD 06", "Length of Stay", "Stay-duration distribution curve, right-skewness, and acuity-level bed demand.", "bed", ":material/schedule:", True),
-        ("pages/7_ML_Performance.py", "WARD 07", "ML Performance", "CatBoost benchmark validation, permutation drivers, residuals, and fairness audit.", "brain_ai", ":material/monitoring:", False),
-        ("pages/8_LOS_Predictor.py", "WARD 08", "LOS Triage Predictor", "Interactive admission bed-day forecasting with one-click clinical patient presets.", "gauge", ":material/model_training:", True),
+        ("pages/1_Overview.py", "WARD 01", f"{format_number(kpis['total_discharges'])} Stays", "Executive Overview", "Statewide discharge telemetry, admission channels, and medical vs. surgical caseload.", "chart", ":material/bar_chart:", False),
+        ("pages/2_Diagnosis_Analytics.py", "WARD 02", "RQ1 • CCSR Codes", "Diagnosis Analytics", "Longest average hospital stays, top high-volume conditions, and severity mix by CCSR code.", "clipboard", ":material/medical_services:", True),
+        ("pages/3_Financial_Analytics.py", "WARD 03", "RQ2 & RQ3", "Financial Analytics", "Charges vs. costs across illness severity tiers, patient age brackets, and gender.", "dollar_shield", ":material/payments:", False),
+        ("pages/4_Hospital_Performance.py", "WARD 04", f"RQ4 • {kpis['unique_facilities']} Sites", "Hospital Performance", "Facility × county average stay heatmap, regional bed-days, and ED intake share.", "hospital", ":material/local_hospital:", True),
+        ("pages/5_Payment_Analytics.py", "WARD 05", "RQ5 • Payer Mix", "Payment Analytics", "Primary insurance mix (Medicare, Medicaid, Private) and secondary coverage patterns.", "receipt", ":material/receipt_long:", False),
+        ("pages/6_Length_of_Stay.py", "WARD 06", f"{kpis['median_los']:.1f}d Median", "Length of Stay", "Stay-duration distribution curve, right-skewness, and acuity-level bed demand.", "bed", ":material/schedule:", True),
+        ("pages/7_ML_Performance.py", "WARD 07", "3.25d Test MAE", "ML Performance", "CatBoost benchmark validation, permutation drivers, residuals, and fairness audit.", "brain_ai", ":material/monitoring:", False),
+        ("pages/8_LOS_Predictor.py", "WARD 08", "Triage Engine", "LOS Triage Predictor", "Interactive admission bed-day forecasting with one-click clinical patient presets.", "gauge", ":material/model_training:", True),
     ]
 
     col_a, col_b = st.columns(2, gap="medium")
-    for idx, (path, code, title, desc, svg_ic, mat_ic, is_navy) in enumerate(modules):
+    for idx, (path, code, stat_pill, title, desc, svg_ic, mat_ic, is_navy) in enumerate(modules):
         target_col = col_a if idx % 2 == 0 else col_b
         with target_col:
-            _render_dept_module_card(path, code, title, desc, svg_ic, mat_ic, navy=is_navy)
+            _render_dept_module_card(path, code, stat_pill, title, desc, svg_ic, mat_ic, navy=is_navy)
             st.write("")
 
     render_insight_box(
